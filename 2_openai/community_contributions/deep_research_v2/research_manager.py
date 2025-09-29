@@ -6,6 +6,7 @@ from email_agent import email_agent
 from question_refiner_agent import question_refiner_agent, QueryAnalysis
 import asyncio
 
+
 class ResearchManager:
     def __init__(self):
         self.current_query = None
@@ -19,7 +20,13 @@ class ResearchManager:
         )
         return result.final_output_as(QueryAnalysis)
 
-    async def run(self, query: str, clarification_answer: str = None, send_email_flag: bool = False, depth: str = "Medium (10 searches)"):
+    async def run(
+        self,
+        query: str,
+        clarification_answer: str = None,
+        send_email_flag: bool = False,
+        depth: str = "Medium (10 searches)",
+    ):
         if clarification_answer:
             self.clarification_answers.append(clarification_answer)
             if len(self.clarification_answers) < 3:
@@ -27,9 +34,13 @@ class ResearchManager:
                 if analysis.needs_clarification:
                     yield f"Clarification needed: {analysis.clarifying_questions[len(self.clarification_answers)]}"
                     return
-                query = f"{query}\nClarifications: {'; '.join(self.clarification_answers)}"
+                query = (
+                    f"{query}\nClarifications: {'; '.join(self.clarification_answers)}"
+                )
             else:
-                query = f"{query}\nClarifications: {'; '.join(self.clarification_answers)}"
+                query = (
+                    f"{query}\nClarifications: {'; '.join(self.clarification_answers)}"
+                )
         else:
             analysis = await self.analyze_query(query)
             if analysis.needs_clarification:
@@ -39,11 +50,13 @@ class ResearchManager:
 
         trace_id = gen_trace_id()
         with trace("Research trace", trace_id=trace_id):
-            print(f"View trace: https://platform.openai.com/traces/trace?trace_id={trace_id}")
+            print(
+                f"View trace: https://platform.openai.com/traces/trace?trace_id={trace_id}"
+            )
             yield f"View trace: https://platform.openai.com/traces/trace?trace_id={trace_id}"
             print("Starting research...")
             search_plan = await self.plan_searches(query, depth)
-            yield "Searches planned, starting to search..."     
+            yield "Searches planned, starting to search..."
             search_results = await self.perform_searches(search_plan)
             yield "Searches complete, writing report..."
             report = await self.write_report(query, search_results)
@@ -83,7 +96,9 @@ class ResearchManager:
     async def perform_searches(self, search_plan: WebSearchPlan) -> list[str]:
         print("Searching...")
         num_completed = 0
-        tasks = [asyncio.create_task(self.search(item)) for item in search_plan.searches]
+        tasks = [
+            asyncio.create_task(self.search(item)) for item in search_plan.searches
+        ]
         results = []
         for task in asyncio.as_completed(tasks):
             result = await task

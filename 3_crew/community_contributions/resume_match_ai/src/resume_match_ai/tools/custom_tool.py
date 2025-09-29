@@ -2,13 +2,14 @@ from crewai.tools import tool
 import requests, os
 from pypdf import PdfReader
 
+
 @tool("Resume Downloader")
 def download_resume(resume_link: str):
     """This tool use to download pdf resume file by providing resume link"""
 
     response = requests.get(resume_link)
 
-    os.makedirs('input', exist_ok=True)
+    os.makedirs("input", exist_ok=True)
 
     if response.status_code == 200:
         with open("input/resume.pdf", "wb") as file:

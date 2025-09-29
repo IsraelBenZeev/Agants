@@ -39,7 +39,7 @@ BUSINESS_REQUIREMENTS: list[EngineeringState] = [
 
 class EngineeringFlow(Flow[EngineeringState]):
 
-    def __init__(self, module_name:str, business_requirement:str):
+    def __init__(self, module_name: str, business_requirement: str):
         super().__init__()
         self.module_name = module_name
         self.business_requirement = business_requirement

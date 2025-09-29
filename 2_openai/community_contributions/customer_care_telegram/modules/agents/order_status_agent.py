@@ -1,6 +1,7 @@
 from google.adk.agents import Agent
 from modules.tools.check_order_status import check_order_status
 
+
 # --- Order Status Agent ---
 def create_order_status_agent() -> Agent:
     return Agent(
@@ -42,5 +43,5 @@ def create_order_status_agent() -> Agent:
             "9. Stay professional, clear, and helpful. Offer examples if needed (e.g., 'Please provide details like: ORD001, Ayesha Khan, 3369632584').\n"
             "Return ONLY the response text."
         ),
-        tools=[check_order_status]
+        tools=[check_order_status],
     )

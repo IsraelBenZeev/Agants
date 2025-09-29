@@ -29,5 +29,5 @@ manager_agent = Agent(
     tools=[planner_agent_tool, search_agent_tool, writer_agent_tool, eval_agent_tool],
     handoffs=[email_agent],
     model="gpt-4o-mini",
-    model_settings=ModelSettings(tool_choice="required")
+    model_settings=ModelSettings(tool_choice="required"),
 )

@@ -2,8 +2,15 @@ from modules.config import Config
 from google.adk.agents import Agent
 from google.adk.agents.sequential_agent import SequentialAgent
 
+
 # --- Root Agent ---
-def create_root_agent(config: Config, product_query_agent: SequentialAgent, order_form_agent: Agent, convincing_response_agent: Agent, order_status_agent: Agent) -> Agent:
+def create_root_agent(
+    config: Config,
+    product_query_agent: SequentialAgent,
+    order_form_agent: Agent,
+    convincing_response_agent: Agent,
+    order_status_agent: Agent,
+) -> Agent:
     return Agent(
         name=config.ROOT_AGENT_NAME,
         model=config.ROOT_AGENT_MODEL,
@@ -25,5 +32,5 @@ def create_root_agent(config: Config, product_query_agent: SequentialAgent, orde
             "4. If the query is empty or ambiguous, respond: 'Welcome to Muallim E-commerce! We’re a premium perfume brand. You can ask about our fragrances, place an order or check your order status. How can I assist you today?'\n\n"
             "Always maintain a polite, excited, helpful tone like a passionate perfume salesman!"
         ),
-        sub_agents=[product_query_agent, order_form_agent, order_status_agent]
+        sub_agents=[product_query_agent, order_form_agent, order_status_agent],
     )

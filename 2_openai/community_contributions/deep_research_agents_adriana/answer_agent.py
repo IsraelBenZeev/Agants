@@ -7,12 +7,12 @@ from dotenv import load_dotenv
 
 load_dotenv(override=True)
 
-google_api_key = os.getenv('GOOGLE_API_KEY')
+google_api_key = os.getenv("GOOGLE_API_KEY")
 GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
 gemini_client = AsyncOpenAI(base_url=GEMINI_BASE_URL, api_key=google_api_key)
-gemini_model = OpenAIChatCompletionsModel(model="gemini-2.0-flash", openai_client=gemini_client)
-
-
+gemini_model = OpenAIChatCompletionsModel(
+    model="gemini-2.0-flash", openai_client=gemini_client
+)
 
 
 INSTRUCTIONS = """ You are a helpful assistant answering questions.
@@ -34,26 +34,29 @@ INSTRUCTIONS = """ You are a helpful assistant answering questions.
 
 
 class AnswerQuestions(BaseModel):
-    question: str = Field(description = 'One of the given question')
-    answer: str = Field(description = 'One answer for each of the questions')
+    question: str = Field(description="One of the given question")
+    answer: str = Field(description="One answer for each of the questions")
 
 
 class ClarificationAnswers(BaseModel):
-    qa: list[AnswerQuestions] = Field(description = 'Question - Answer pair for all clarifying questions',
-                           min_items = 3,
-                           max_items = 3)
-    focus: str = Field(description = 'Give back a specific focus')
-    sources: list[str] = Field(description = '1-3 preferred source types.')
-    timeframe: str = Field(description = 'Time constraint')
-    depth: str = Field(description = 'Decide between deep-dive or quick overview')
+    qa: list[AnswerQuestions] = Field(
+        description="Question - Answer pair for all clarifying questions",
+        min_items=3,
+        max_items=3,
+    )
+    focus: str = Field(description="Give back a specific focus")
+    sources: list[str] = Field(description="1-3 preferred source types.")
+    timeframe: str = Field(description="Time constraint")
+    depth: str = Field(description="Decide between deep-dive or quick overview")
 
 
 answer_agent = Agent(
-    name = 'AnswerAgent',
-    instructions = INSTRUCTIONS,
-    model = gemini_model,
-    output_type = ClarificationAnswers
-
+    name="AnswerAgent",
+    instructions=INSTRUCTIONS,
+    model=gemini_model,
+    output_type=ClarificationAnswers,
 )
 
-answer_tool = answer_agent.as_tool(tool_name = 'answer_clarifications', tool_description = 'Answer 3 clarifying questions')
+answer_tool = answer_agent.as_tool(
+    tool_name="answer_clarifications", tool_description="Answer 3 clarifying questions"
+)

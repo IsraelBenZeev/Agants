@@ -13,6 +13,7 @@ from pydantic import BaseModel
 
 from pydantic import BaseModel
 
+
 class Research(BaseModel):
     title: str
     content: str
@@ -28,6 +29,7 @@ def validate_json_output(result: TaskOutput) -> Tuple[bool, Any]:
     except json.JSONDecodeError as e:
         return (False, "Invalid JSON format")
 
+
 def validate_report_content(result: TaskOutput) -> Tuple[bool, Any]:
     """Validate report content meets requirements."""
     try:
@@ -35,14 +37,14 @@ def validate_report_content(result: TaskOutput) -> Tuple[bool, Any]:
         word_count = len(result.raw.split())
         if word_count > 500:
             return (False, "Report exceeds 500 words")
-        # Additional validation logic here   
+        # Additional validation logic here
         return (True, result)
     except Exception as e:
         return (False, "Unexpected error during validation")
 
 
 @CrewBase
-class FinancialResearcherGuard():
+class FinancialResearcherGuard:
     """FinancialResearcherGuard crew"""
 
     agents: List[BaseAgent]
@@ -51,22 +53,21 @@ class FinancialResearcherGuard():
     # Learn more about YAML configuration files here:
     # Agents: https://docs.crewai.com/concepts/agents#yaml-configuration-recommended
     # Tasks: https://docs.crewai.com/concepts/tasks#yaml-configuration-recommended
-    
+
     # If you would like to add tools to your agents, you can learn more about it here:
     # https://docs.crewai.com/concepts/agents#agent-tools
     @agent
     def researcher(self) -> Agent:
         return Agent(
-            config=self.agents_config['researcher'], # type: ignore[index]
+            config=self.agents_config["researcher"],  # type: ignore[index]
             verbose=True,
-            tools=[SerperDevTool()]
+            tools=[SerperDevTool()],
         )
 
     @agent
     def analyst(self) -> Agent:
         return Agent(
-            config=self.agents_config['analyst'], # type: ignore[index]
-            verbose=True
+            config=self.agents_config["analyst"], verbose=True  # type: ignore[index]
         )
 
     # To learn more about structured task outputs,
@@ -75,20 +76,20 @@ class FinancialResearcherGuard():
     @task
     def research_task(self) -> TaskOutput:
         return Task(
-            config=self.tasks_config['research_task'], # type: ignore[index]
-#            agent=researcher,
+            config=self.tasks_config["research_task"],  # type: ignore[index]
+            #            agent=researcher,
             output_json=Research,
             guardrail=validate_json_output,
-            max_retries=2 
+            max_retries=2,
         )
 
     @task
     def analysis_task(self) -> Task:
         return Task(
-            config=self.tasks_config['analysis_task'], # type: ignore[index]
-            output_file='output/report.md',
+            config=self.tasks_config["analysis_task"],  # type: ignore[index]
+            output_file="output/report.md",
             guardrail=validate_report_content,
-            max_retries=2 
+            max_retries=2,
         )
 
     @crew
@@ -98,8 +99,8 @@ class FinancialResearcherGuard():
         # https://docs.crewai.com/concepts/knowledge#what-is-knowledge
 
         return Crew(
-            agents=self.agents, # Automatically created by the @agent decorator
-            tasks=self.tasks, # Automatically created by the @task decorator
+            agents=self.agents,  # Automatically created by the @agent decorator
+            tasks=self.tasks,  # Automatically created by the @task decorator
             process=Process.sequential,
             verbose=True,
             # process=Process.hierarchical, # In case you wanna use that instead https://docs.crewai.com/how-to/Hierarchical/

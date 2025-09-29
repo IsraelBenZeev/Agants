@@ -3,8 +3,12 @@ from pydantic import BaseModel, Field
 from agents import Agent
 from models import gemini_model  # your shared instance
 
+
 class OptimizedReport(BaseModel):
-    improved_markdown_report: str = Field(description="Refined research report based on evaluator feedback")
+    improved_markdown_report: str = Field(
+        description="Refined research report based on evaluator feedback"
+    )
+
 
 INSTRUCTIONS = """
 You are an expert writer. Improve the research report based on evaluator suggestions.

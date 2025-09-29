@@ -14,13 +14,22 @@ provide more specific context for the research. Focus on questions that explore:
 
 Output a list of clear, specific questions that will help refine the research query."""
 
+
 class ClarifyingQuestions(BaseModel):
-    questions: list[str] = Field(description=f"A list of {HOW_MANY_CLARIFYING_QUESTIONS} clarifying questions to better understand the user's research query.")
+    questions: list[str] = Field(
+        description=f"A list of {HOW_MANY_CLARIFYING_QUESTIONS} clarifying questions to better understand the user's research query."
+    )
+
 
 class EnhancedQuery(BaseModel):
     original_query: str = Field(description="The original user query")
-    clarifying_context: str = Field(description="A summary of the clarifying questions and user responses")
-    enhanced_query: str = Field(description="The enhanced search query incorporating user clarifications")
+    clarifying_context: str = Field(
+        description="A summary of the clarifying questions and user responses"
+    )
+    enhanced_query: str = Field(
+        description="The enhanced search query incorporating user clarifications"
+    )
+
 
 clarifying_agent = Agent(
     name="ClarifyingAgent",
@@ -40,7 +49,7 @@ Combine the original query with the clarifying information to create a more spec
 The enhanced query should be more precise and focused based on the user's responses."""
 
 enhance_query_agent = Agent(
-    name="EnhanceQueryAgent", 
+    name="EnhanceQueryAgent",
     instructions=ENHANCE_INSTRUCTIONS,
     model="gpt-4o-mini",
     output_type=EnhancedQuery,

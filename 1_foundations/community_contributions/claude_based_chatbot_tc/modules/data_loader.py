@@ -1,8 +1,10 @@
 """
 Data loading functions for personal information
 """
+
 from pypdf import PdfReader
 import os
+
 
 def load_linkedin_pdf(filename="linkedin.pdf", paths=["me/", "../../me/", "../me/"]):
     """Load and extract text from LinkedIn PDF"""
@@ -19,9 +21,10 @@ def load_linkedin_pdf(filename="linkedin.pdf", paths=["me/", "../../me/", "../me
             return linkedin
         except FileNotFoundError:
             continue
-    
+
     print("❌ LinkedIn PDF not found")
     return "LinkedIn profile not found. Please ensure you have a linkedin.pdf file in the me/ directory."
+
 
 def load_text_file(filename, paths=["me/", "../../me/", "../me/"]):
     """Load text from a file, trying multiple paths"""
@@ -34,18 +37,15 @@ def load_text_file(filename, paths=["me/", "../../me/", "../me/"]):
             return content
         except FileNotFoundError:
             continue
-    
+
     print(f"❌ {filename} not found")
     return f"{filename} not found. Please create this file in the me/ directory."
+
 
 def load_personal_data():
     """Load all personal data files"""
     linkedin = load_linkedin_pdf()
     summary = load_text_file("summary.txt")
     faq = load_text_file("faq.txt")
-    
-    return {
-        "linkedin": linkedin,
-        "summary": summary,
-        "faq": faq
-    }
+
+    return {"linkedin": linkedin, "summary": summary, "faq": faq}

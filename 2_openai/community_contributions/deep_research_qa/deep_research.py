@@ -5,42 +5,58 @@ from agents import Runner, trace, gen_trace_id
 
 load_dotenv(override=True)
 
+
 async def handle_query_submission(query: str, current_state: dict):
     """Handle initial query submission - generate clarifying questions with progress"""
     if not query.strip():
-        return "Please enter a research query.", gr.update(visible=False), gr.update(visible=False), current_state
-    
+        return (
+            "Please enter a research query.",
+            gr.update(visible=False),
+            gr.update(visible=False),
+            current_state,
+        )
+
     try:
         # Show progress
         progress_update = "🔄 **Generating clarifying questions...**\n\nPlease wait while our AI analyzes your query and creates focused questions to improve the research quality."
-        
+
         research_manager = ResearchManager()
         result = await research_manager.run_with_clarification(query)
-        
+
         # Format questions for display
-        questions_text = "\n\n".join([f"**{i+1}.** {q}" for i, q in enumerate(result["questions"])])
+        questions_text = "\n\n".join(
+            [f"**{i+1}.** {q}" for i, q in enumerate(result["questions"])]
+        )
         display_text = f"**✅ Clarifying Questions Generated:**\n\n{questions_text}\n\n**Please answer these questions to help focus the research:**"
-        
+
         # Update state with query and questions
         new_state = {
             "query": query,
             "questions": result["questions"],
-            "trace_id": result["trace_id"]
+            "trace_id": result["trace_id"],
         }
-        
-        return display_text, gr.update(visible=True), gr.update(visible=True), new_state
-        
-    except Exception as e:
-        return f"❌ Error generating clarifying questions: {str(e)}", gr.update(visible=False), gr.update(visible=False), current_state
 
-async def handle_research_with_answers(answers: str, current_state: dict, email_address: str, send_email: bool):
+        return display_text, gr.update(visible=True), gr.update(visible=True), new_state
+
+    except Exception as e:
+        return (
+            f"❌ Error generating clarifying questions: {str(e)}",
+            gr.update(visible=False),
+            gr.update(visible=False),
+            current_state,
+        )
+
+
+async def handle_research_with_answers(
+    answers: str, current_state: dict, email_address: str, send_email: bool
+):
     """Handle research execution with clarification answers with progress updates"""
     if not current_state.get("query"):
         return "Please start by entering a research query first.", current_state
-    
+
     if not answers.strip():
         return "Please provide answers to the clarifying questions.", current_state
-    
+
     try:
         # Show progress
         progress_message = f"""🔄 **Research in Progress...**
@@ -56,13 +72,13 @@ async def handle_research_with_answers(answers: str, current_state: dict, email_
 4. Evaluating quality
 5. Optimizing if needed
 6. Preparing final delivery"""
-        
+
         # Use the enhanced manager with email settings
         from research_manager import create_custom_research_agent
-        
+
         # Parse answers (one per line)
-        answer_list = [line.strip() for line in answers.split('\n') if line.strip()]
-        
+        answer_list = [line.strip() for line in answers.split("\n") if line.strip()]
+
         # Format the query with clarifications
         clarified_query = f"""Original query: {current_state['query']}
 
@@ -70,21 +86,19 @@ Clarifications provided:
 {chr(10).join([f"{i+1}. {answer}" for i, answer in enumerate(answer_list)])}
 
 Please use these clarifications to focus and refine the research approach."""
-        
+
         # Create custom agent with email settings
         custom_agent = create_custom_research_agent(
-            email_address=email_address if send_email else None,
-            send_email=send_email
+            email_address=email_address if send_email else None, send_email=send_email
         )
-        
+
         # Run research with custom agent
         trace_id = gen_trace_id()
         with trace("Focused Research with Clarifications", trace_id=trace_id):
             result = await Runner.run(
-                custom_agent,
-                f"Research Query: {clarified_query}"
+                custom_agent, f"Research Query: {clarified_query}"
             )
-        
+
         email_status = ""
         if send_email and email_address:
             email_status = f"\n📧 **Email sent to:** {email_address}"
@@ -92,7 +106,7 @@ Please use these clarifications to focus and refine the research approach."""
             email_status = f"\n⚠️ **Email not sent:** No email address provided"
         else:
             email_status = f"\n📄 **Report generated:** Email sending disabled"
-        
+
         final_report = f"""**✅ Research Complete!**
 
 **🔗 Trace ID:** {trace_id}
@@ -107,37 +121,37 @@ Please use these clarifications to focus and refine the research approach."""
 
 ---
 *Research completed using enhanced AI system with quality assurance and your clarifications.*"""
-        
+
         return final_report, current_state
-        
+
     except Exception as e:
         return f"❌ Error during research: {str(e)}", current_state
 
-async def run_direct_research(query: str, email_address: str = "", send_email: bool = False):
+
+async def run_direct_research(
+    query: str, email_address: str = "", send_email: bool = False
+):
     """Run research directly without clarification using the new agent-based system"""
     if not query.strip():
         return "Please enter a research query."
-    
+
     try:
         trace_id = gen_trace_id()
         with trace("Enhanced Research Manager", trace_id=trace_id):
             print(f"🔗 Starting enhanced research with trace: {trace_id}")
-            
+
             # Import the function here to avoid circular imports
             from research_manager import create_custom_research_agent
-            
+
             # Create agent with email settings
             custom_agent = create_custom_research_agent(
                 email_address=email_address if send_email else None,
-                send_email=send_email
+                send_email=send_email,
             )
-            
+
             # Use the custom agent
-            result = await Runner.run(
-                custom_agent,
-                f"Research Query: {query}"
-            )
-            
+            result = await Runner.run(custom_agent, f"Research Query: {query}")
+
             email_status = ""
             if send_email and email_address:
                 email_status = f"\n📧 **Email sent to:** {email_address}"
@@ -145,7 +159,7 @@ async def run_direct_research(query: str, email_address: str = "", send_email: b
                 email_status = f"\n⚠️ **Email not sent:** No email address provided"
             else:
                 email_status = f"\n📄 **Report generated:** Email sending disabled"
-            
+
             return f"""**✅ Research Complete!**
 
 **🔗 Trace ID:** {trace_id}
@@ -159,35 +173,34 @@ async def run_direct_research(query: str, email_address: str = "", send_email: b
 
 ---
 *🤖 This research was conducted using our enhanced agent-based system with automatic quality evaluation and optimization. Check the trace link above to see the full workflow including planning, searching, writing, evaluation, and optimization steps.*"""
-             
+
     except Exception as e:
         import traceback
+
         error_details = traceback.format_exc()
         print(f"Error details: {error_details}")
         return f"❌ Error during research: {str(e)}\n\nPlease try the Legacy Quick Research option if this persists."
+
 
 async def run_legacy_research(query: str, email_address: str, send_email: bool):
     """Run research using the original ResearchManager class with email options"""
     if not query.strip():
         return "Please enter a research query."
-    
+
     try:
         # Use the enhanced system but call it "legacy" for the user
         trace_id = gen_trace_id()
         with trace("Quick Research", trace_id=trace_id):
             from research_manager import create_custom_research_agent
-            
+
             # Create agent with email settings
             custom_agent = create_custom_research_agent(
                 email_address=email_address if send_email else None,
-                send_email=send_email
+                send_email=send_email,
             )
-            
-            result = await Runner.run(
-                custom_agent,
-                f"Research Query: {query}"
-            )
-            
+
+            result = await Runner.run(custom_agent, f"Research Query: {query}")
+
             email_status = ""
             if send_email and email_address:
                 email_status = f"\n📧 **Email sent to:** {email_address}"
@@ -195,7 +208,7 @@ async def run_legacy_research(query: str, email_address: str, send_email: bool):
                 email_status = f"\n⚠️ **Email not sent:** No email address provided"
             else:
                 email_status = f"\n📄 **Report generated:** Email sending disabled"
-            
+
             return f"""**✅ Quick Research Complete!**
 
 **🔗 Trace ID:** {trace_id}
@@ -208,54 +221,61 @@ async def run_legacy_research(query: str, email_address: str, send_email: bool):
 
 ---
 *Quick research completed successfully.*"""
-            
+
     except Exception as e:
         return f"❌ Error during research: {str(e)}"
 
-async def run_enhanced_research_with_progress(query: str, email_address: str = "", send_email: bool = False):
+
+async def run_enhanced_research_with_progress(
+    query: str, email_address: str = "", send_email: bool = False
+):
     """Run enhanced research with real-time step-by-step progress updates"""
     if not query.strip():
         yield "Please enter a research query."
         return
-    
+
     # Import the new progress function
     from research_manager import run_research_with_progress
-    
+
     try:
         # Collect all progress updates
         progress_updates = []
         async for update in run_research_with_progress(
             query=query,
             email_address=email_address if send_email else None,
-            send_email=send_email
+            send_email=send_email,
         ):
             progress_updates.append(update)
             # Return current progress to update the UI
             yield "\n\n".join(progress_updates)
-        
+
     except Exception as e:
         import traceback
+
         error_details = traceback.format_exc()
         print(f"Error details: {error_details}")
         yield f"❌ Error during research: {str(e)}\n\nPlease try a different approach if this persists."
 
-async def run_clarified_research_with_progress(answers: str, current_state: dict, email_address: str, send_email: bool):
+
+async def run_clarified_research_with_progress(
+    answers: str, current_state: dict, email_address: str, send_email: bool
+):
     """Handle research execution with clarification answers and real-time progress"""
     if not current_state.get("query"):
         yield "Please start by entering a research query first."
         return
-    
+
     if not answers.strip():
         yield "Please provide answers to the clarifying questions."
         return
-    
+
     # Import the new progress function
     from research_manager import run_research_with_progress
-    
+
     try:
         # Parse answers (one per line)
-        answer_list = [line.strip() for line in answers.split('\n') if line.strip()]
-        
+        answer_list = [line.strip() for line in answers.split("\n") if line.strip()]
+
         # Format the query with clarifications
         clarified_query = f"""Original query: {current_state['query']}
 
@@ -263,24 +283,27 @@ Clarifications provided:
 {chr(10).join([f"{i+1}. {answer}" for i, answer in enumerate(answer_list)])}
 
 Please use these clarifications to focus and refine the research approach."""
-        
+
         # Show initial setup
         yield f"🚀 **Starting Focused Research with Clarifications**\n\n**Original Query:** {current_state['query']}\n\n**Your Clarifications:**\n{chr(10).join([f'• {answer}' for answer in answer_list if answer])}\n\n---\n\n"
-        
+
         # Collect all progress updates
-        progress_updates = [f"🚀 **Starting Focused Research with Clarifications**\n\n**Original Query:** {current_state['query']}\n\n**Your Clarifications:**\n{chr(10).join([f'• {answer}' for answer in answer_list if answer])}\n\n---\n\n"]
-        
+        progress_updates = [
+            f"🚀 **Starting Focused Research with Clarifications**\n\n**Original Query:** {current_state['query']}\n\n**Your Clarifications:**\n{chr(10).join([f'• {answer}' for answer in answer_list if answer])}\n\n---\n\n"
+        ]
+
         async for update in run_research_with_progress(
             query=clarified_query,
             email_address=email_address if send_email else None,
-            send_email=send_email
+            send_email=send_email,
         ):
             progress_updates.append(update)
             # Return current progress to update the UI
             yield "\n\n".join(progress_updates)
-        
+
     except Exception as e:
         yield f"❌ Error during research: {str(e)}"
+
 
 # Custom CSS for better readability and contrast
 custom_css = """
@@ -550,73 +573,77 @@ h1, h2, h3 {
 
 with gr.Blocks(theme=gr.themes.Default(primary_hue="blue"), css=custom_css) as ui:
     gr.Markdown("# 🔍 Deep Research Assistant")
-    gr.Markdown("**Ask a research question and get comprehensive, AI-powered analysis with quality assurance.**")
-    
+    gr.Markdown(
+        "**Ask a research question and get comprehensive, AI-powered analysis with quality assurance.**"
+    )
+
     # State to track the conversation
     state = gr.State({})
-    
+
     # Main Research Configuration Block
     with gr.Column():
         query_textbox = gr.Textbox(
-            label="Research Query", 
+            label="Research Query",
             placeholder="What would you like to research? (e.g., 'Latest developments in renewable energy')",
             lines=2,
-            elem_classes=["main-input"]
+            elem_classes=["main-input"],
         )
-        
+
         # Email Configuration (part of main block)
         with gr.Accordion("📧 Email Configuration (Optional)", open=False):
             gr.Markdown("**Configure email delivery for your research reports**")
-            
+
             with gr.Row():
                 with gr.Column(scale=3):
                     email_textbox = gr.Textbox(
-                        label="Email Address", 
+                        label="Email Address",
                         placeholder="your.email@example.com",
-                        lines=1
+                        lines=1,
                     )
                 with gr.Column(scale=1):
                     send_email_checkbox = gr.Checkbox(
-                        label="Send Email", 
+                        label="Send Email",
                         value=False,
-                        info="Check to receive the report via email"
+                        info="Check to receive the report via email",
                     )
-            
-            gr.Markdown("*This email setting will be used for any research option you choose below.*")
-        
+
+            gr.Markdown(
+                "*This email setting will be used for any research option you choose below.*"
+            )
+
         # Start Research Button (below the main configuration)
         submit_button = gr.Button("🚀 Start Research", variant="primary", size="lg")
-    
+
     # Output area for questions and results
     output_area = gr.Markdown(
-        label="Research Progress", 
+        label="Research Progress",
         elem_classes=["results-display"],
-        value="👋 Enter your research query above and configure email settings if desired, then click Start Research!"
+        value="👋 Enter your research query above and configure email settings if desired, then click Start Research!",
     )
-    
+
     # Clarification answers section (initially hidden)
-    with gr.Column(visible=False, elem_classes=["clarification-section"]) as clarification_row:
+    with gr.Column(
+        visible=False, elem_classes=["clarification-section"]
+    ) as clarification_row:
         gr.Markdown("### 💭 Help us focus your research")
         gr.Markdown("Please answer these questions to get more targeted results:")
-        
+
         answers_textbox = gr.Textbox(
-            label="Your Answers", 
+            label="Your Answers",
             placeholder="Answer each question on a separate line...\n\nExample:\n1. I'm interested in solar and wind technologies\n2. I need technical details and market analysis\n3. This is for a business presentation",
             lines=6,
             elem_classes=["answer-textbox"],
-            show_label=True
+            show_label=True,
         )
-        
+
         research_button = gr.Button(
-            "🔍 Run Focused Research", 
-            variant="primary", 
-            visible=False, 
-            size="lg"
+            "🔍 Run Focused Research", variant="primary", visible=False, size="lg"
         )
-    
+
     # Research options
     with gr.Accordion("🤖 Enhanced Research (Recommended)", open=False):
-        gr.Markdown("""
+        gr.Markdown(
+            """
         **New AI-powered research system featuring:**
         
         ✅ **Quality Evaluation** - Each report is automatically assessed  
@@ -624,50 +651,52 @@ with gr.Blocks(theme=gr.themes.Default(primary_hue="blue"), css=custom_css) as u
         ✅ **Comprehensive Analysis** - Multiple search strategies  
         
         *Delivers higher quality research through AI quality assurance.*
-        """)
+        """
+        )
         enhanced_button = gr.Button("🤖 Enhanced Research", variant="primary")
-    
+
     with gr.Accordion("⚡ Quick Research (Legacy)", open=False):
-        gr.Markdown("*Faster research using the original system - good for quick queries.*")
+        gr.Markdown(
+            "*Faster research using the original system - good for quick queries.*"
+        )
         direct_button = gr.Button("⚡ Quick Research", variant="secondary")
-    
+
     # Event handlers
     submit_button.click(
         fn=handle_query_submission,
         inputs=[query_textbox, state],
-        outputs=[output_area, clarification_row, research_button, state]
+        outputs=[output_area, clarification_row, research_button, state],
     )
-    
+
     query_textbox.submit(
         fn=handle_query_submission,
         inputs=[query_textbox, state],
-        outputs=[output_area, clarification_row, research_button, state]
+        outputs=[output_area, clarification_row, research_button, state],
     )
-    
+
     research_button.click(
         fn=run_clarified_research_with_progress,
         inputs=[answers_textbox, state, email_textbox, send_email_checkbox],
-        outputs=[output_area]
+        outputs=[output_area],
     )
-    
+
     answers_textbox.submit(
         fn=run_clarified_research_with_progress,
         inputs=[answers_textbox, state, email_textbox, send_email_checkbox],
-        outputs=[output_area]
+        outputs=[output_area],
     )
-    
+
     enhanced_button.click(
         fn=run_enhanced_research_with_progress,
         inputs=[query_textbox, email_textbox, send_email_checkbox],
-        outputs=[output_area]
+        outputs=[output_area],
     )
-    
+
     direct_button.click(
         fn=run_legacy_research,
         inputs=[query_textbox, email_textbox, send_email_checkbox],
-        outputs=[output_area]
+        outputs=[output_area],
     )
 
 if __name__ == "__main__":
     ui.launch(inbrowser=True)
-

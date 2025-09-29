@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from typing import Optional
 import os
 
+
 # --- Configuration ---
 @dataclass
 class Config:
@@ -17,4 +18,6 @@ class Config:
         if not self.TELEGRAM_API_TOKEN:
             raise ValueError("TELEGRAM_API_TOKEN must be set in environment variables")
         if not os.path.exists(self.CREDENTIALS_PATH):
-            raise ValueError(f"Google credentials file not found at {self.CREDENTIALS_PATH}")
+            raise ValueError(
+                f"Google credentials file not found at {self.CREDENTIALS_PATH}"
+            )

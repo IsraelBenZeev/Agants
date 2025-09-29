@@ -6,6 +6,7 @@ logger = setup_logging()
 from modules.tools.setup_sheets import initialize_google_sheets
 
 from modules.config import Config
+
 client, df = initialize_google_sheets(config=Config)
 
 import random
@@ -14,16 +15,32 @@ import gspread
 
 from modules.tools.send_email import send_email
 
+
 # --- Order Tools ---
-def save_order_to_sheet(order_details: Dict[str, Any], order_id: Optional[str] = None) -> str:
+def save_order_to_sheet(
+    order_details: Dict[str, Any], order_id: Optional[str] = None
+) -> str:
 
     try:
-        required_fields = ['Customer Name', 'Phone Number', 'Contact Mode', 'Product ID', 'Quantity', 'Payment Method', 'Total Price (PKR)', 'City', 'Product Name', 'Email']
-        missing_fields = [field for field in required_fields if field not in order_details]
+        required_fields = [
+            "Customer Name",
+            "Phone Number",
+            "Contact Mode",
+            "Product ID",
+            "Quantity",
+            "Payment Method",
+            "Total Price (PKR)",
+            "City",
+            "Product Name",
+            "Email",
+        ]
+        missing_fields = [
+            field for field in required_fields if field not in order_details
+        ]
         if missing_fields:
             logger.error(f"Missing required fields in order_details: {missing_fields}")
             return f"❌ Sorry, the order could not be placed due to missing information: {', '.join(missing_fields)}. Please try again."
-        
+
         orders_sheet = client.open("Muallim E-commerce").get_worksheet(1)
         if order_id is None:
             order_id = f"ORD{random.randint(100, 999)}"
@@ -31,21 +48,23 @@ def save_order_to_sheet(order_details: Dict[str, Any], order_id: Optional[str] =
         tracking_link = f"https://muallim.shop/track_order{order_id}"
         row = [
             order_id,
-            order_details['Customer Name'],
-            order_details['Phone Number'],
-            order_details['Contact Mode'],
-            order_details['Product ID'],
-            order_details['Quantity'],
+            order_details["Customer Name"],
+            order_details["Phone Number"],
+            order_details["Contact Mode"],
+            order_details["Product ID"],
+            order_details["Quantity"],
             today_date,
             "Processing",
-            order_details['Payment Method'],
-            order_details['Total Price (PKR)'],
-            order_details['City'],
+            order_details["Payment Method"],
+            order_details["Total Price (PKR)"],
+            order_details["City"],
             tracking_link,
-            "Processing"
+            "Processing",
         ]
         orders_sheet.append_row(row)
-        logger.info(f"Order saved successfully: Order ID {order_id}, Product {order_details['Product Name']}")
+        logger.info(
+            f"Order saved successfully: Order ID {order_id}, Product {order_details['Product Name']}"
+        )
 
         email_body = f"""
         Thank you for your order, {order_details['Customer Name']}!
@@ -67,7 +86,7 @@ def save_order_to_sheet(order_details: Dict[str, Any], order_id: Optional[str] =
         The Muallim E-commerce Team
         """
 
-        send_email(order_details['Email'], email_body)
+        send_email(order_details["Email"], email_body)
 
         return f"✅ Order for {order_details['Product Name']} placed successfully. Order ID: {order_id}. Track it here: {tracking_link}."
     except gspread.exceptions.APIError as e:

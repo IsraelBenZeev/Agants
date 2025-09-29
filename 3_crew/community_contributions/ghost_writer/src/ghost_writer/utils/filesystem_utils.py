@@ -1,6 +1,7 @@
 from pathlib import Path
 import shutil
 
+
 def purge_directory(path: str):
     """
     Removes the directory at 'path' (if it exists) and recreates it as empty.

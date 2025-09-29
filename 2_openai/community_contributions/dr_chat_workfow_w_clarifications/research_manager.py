@@ -29,11 +29,16 @@ INSTRUCTIONS = f"""
     for 5-10 pages of content, at least 1000 words."""
 
 
-
 class ResearchResponse(BaseModel):
-    type: str = Field(description="The type of response, either 'follow_up' or 'answer'")
-    questions: list[str] = Field(description="A list of questions to ask the user if the type is 'follow_up'")
-    content: str = Field(description="The content of the response if the type is 'answer'")
+    type: str = Field(
+        description="The type of response, either 'follow_up' or 'answer'"
+    )
+    questions: list[str] = Field(
+        description="A list of questions to ask the user if the type is 'follow_up'"
+    )
+    content: str = Field(
+        description="The content of the response if the type is 'answer'"
+    )
 
 
 class ResearchManager:
@@ -44,7 +49,7 @@ class ResearchManager:
             instructions=INSTRUCTIONS,
             tools=[planner_tool, search_tool, writer_tool],
             model="gpt-4o-mini",
-            output_type=ResearchResponse
+            output_type=ResearchResponse,
         )
 
         self.session = SQLiteSession("research_session.db")
@@ -55,17 +60,13 @@ class ResearchManager:
 
         if self.trace_id is None:
             self.trace_id = gen_trace_id()
-        
+
         with trace("Research trace", trace_id=self.trace_id):
-            print(f"View trace: https://platform.openai.com/traces/trace?trace_id={self.trace_id}")
-            
+            print(
+                f"View trace: https://platform.openai.com/traces/trace?trace_id={self.trace_id}"
+            )
+
             result = await Runner.run(
-                self.manager_agent,
-                f"{input_type}: {user_input}",
-                session=self.session
+                self.manager_agent, f"{input_type}: {user_input}", session=self.session
             )
             return result.final_output_as(ResearchResponse)
-
-
-    
-

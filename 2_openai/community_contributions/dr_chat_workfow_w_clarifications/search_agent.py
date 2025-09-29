@@ -16,4 +16,7 @@ search_agent = Agent(
     model_settings=ModelSettings(tool_choice="required"),
 )
 
-search_tool = search_agent.as_tool(tool_name="search_agent", tool_description="A tool to search the web for a search term.")
+search_tool = search_agent.as_tool(
+    tool_name="search_agent",
+    tool_description="A tool to search the web for a search term.",
+)

@@ -13,8 +13,9 @@ warnings.filterwarnings("ignore", category=SyntaxWarning, module="pysbd")
 # Replace with inputs you want to test with, it will automatically
 # interpolate any tasks and agents information
 
+
 def run():
-    
+
     idea = """Write a deeply philosophical and emotionally resonant novel in the spirit of Zen and the Art of 
     Motorcycle Maintenance, but from the perspective of a profoundly intelligent earthworm who perceives the world 
     solely through the sense of touch.
@@ -46,11 +47,11 @@ def run():
     see the map you leave behind."""
 
     inputs = {
-        'idea': idea,
-        'author': 'Morgan Vale',
-        'title': 'Tactile Reveries: Meditations on Absence and Presence'
+        "idea": idea,
+        "author": "Morgan Vale",
+        "title": "Tactile Reveries: Meditations on Absence and Presence",
     }
-    
+
     try:
         GhostWriter().crew().kickoff(inputs=inputs)
     except Exception as e:

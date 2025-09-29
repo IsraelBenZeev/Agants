@@ -1,9 +1,11 @@
 from pydantic import BaseModel
 from agents import Agent
 
+
 class ClarifyingQuestions(BaseModel):
     questions: list[str]
     """Three clarifying questions to better understand the user's query."""
+
 
 clarifier_agent = Agent(
     name="ClarifierAgent",

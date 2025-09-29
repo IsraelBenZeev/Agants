@@ -20,5 +20,3 @@ async def call_date_tool(tool_name, tool_args=None):
             await session.initialize()
             result = await session.call_tool(tool_name, tool_args or {})
             return result
-
-

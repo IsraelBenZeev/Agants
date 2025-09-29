@@ -5,6 +5,7 @@ from modules.tools.run_pandas_query_tool import run_query_from_agent
 from modules.tools.save_order import save_order_to_sheet
 from modules.tools.calculate_order_price import calculate_order_price
 
+
 # --- Agents ---
 def create_agents(df, client) -> tuple[SequentialAgent, Agent, Agent, Agent]:
 
@@ -36,7 +37,6 @@ def create_agents(df, client) -> tuple[SequentialAgent, Agent, Agent, Agent]:
         ),
     )
 
-
     query_generator_agent = Agent(
         name="query_generator_agent_v1",
         description="Generates a pandas expression to query a pandas DataFrame based on a user query in plain english.",
@@ -56,7 +56,7 @@ def create_agents(df, client) -> tuple[SequentialAgent, Agent, Agent, Agent]:
             "Use the tool `run_query_from_agent` with argument use_head=True to validate the query."
             "You return True if the query is valid and False if it is not."
         ),
-        tools=[run_query_from_agent]
+        tools=[run_query_from_agent],
     )
 
     data_formatter_agent = Agent(
@@ -84,7 +84,13 @@ def create_agents(df, client) -> tuple[SequentialAgent, Agent, Agent, Agent]:
     product_query_agent = SequentialAgent(
         name="product_query_agent_v1",
         description="Orchestrates product query processing by sequentially invoking the query refiner, query generator, query validator, data formatter, and convincing response agents.",
-        sub_agents=[query_refiner_agent, query_generator_agent, query_validator_agent, data_formatter_agent, convincing_response_agent],
+        sub_agents=[
+            query_refiner_agent,
+            query_generator_agent,
+            query_validator_agent,
+            data_formatter_agent,
+            convincing_response_agent,
+        ],
     )
 
     order_form_agent = Agent(
@@ -148,4 +154,9 @@ def create_agents(df, client) -> tuple[SequentialAgent, Agent, Agent, Agent]:
         tools=[calculate_order_price, save_order_to_sheet],
     )
 
-    return product_query_agent, order_form_agent, query_refiner_agent, convincing_response_agent
+    return (
+        product_query_agent,
+        order_form_agent,
+        query_refiner_agent,
+        convincing_response_agent,
+    )

@@ -6,6 +6,7 @@ import gradio as gr
 from gradio import themes
 import time
 
+
 def format_as_chat(message, chat_history=[], role="user"):
     chat_history.append({"role": role, "content": message})
     return chat_history
@@ -48,9 +49,11 @@ def debate(motion="Being vegan is better for the environment", MAX_ROUNDS=4):
         result = Crew(agents=[agent], tasks=[task]).kickoff()
         # print(result.raw)
         message = f"## {turn.capitalize()}: \n{result}"
-        debate_log.append({"role": "assistant" if round_num % 2 ==0 else "user", "content": ""})
+        debate_log.append(
+            {"role": "assistant" if round_num % 2 == 0 else "user", "content": ""}
+        )
         for character in message:
-            debate_log[-1]['content'] += character
+            debate_log[-1]["content"] += character
             time.sleep(0.005)
             yield debate_log
 
@@ -64,7 +67,9 @@ def debate(motion="Being vegan is better for the environment", MAX_ROUNDS=4):
         ]
     )
     yield format_as_chat(
-        f"********************************\n\n ### Arguments Completed. \n\n Judging now ...\n\n********************************", debate_log, "assistant"
+        f"********************************\n\n ### Arguments Completed. \n\n Judging now ...\n\n********************************",
+        debate_log,
+        "assistant",
     )
 
     judge_task = Task(
@@ -87,7 +92,7 @@ def debate(motion="Being vegan is better for the environment", MAX_ROUNDS=4):
 
     debate_log.append({"role": "assistant", "content": ""})
     for character in f"👨‍⚖️ FINAL VERDICT ARRIVED\n\n\n\n {verdict}":
-        debate_log[-1]['content'] += character
+        debate_log[-1]["content"] += character
         time.sleep(0.005)
         yield debate_log
 

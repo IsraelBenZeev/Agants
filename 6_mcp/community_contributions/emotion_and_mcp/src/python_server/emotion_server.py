@@ -32,6 +32,7 @@ EMOTION_EMOJI_MAP = {
     "Sarcasm": "😏",
 }
 
+
 def load_emotion_model() -> bool:
     global emotion_analyzer
     try:
@@ -48,13 +49,17 @@ def load_emotion_model() -> bool:
         traceback.print_exc()
         return False
 
+
 @app.get("/health")
 def health():
-    return jsonify({
-        "status": "healthy" if emotion_analyzer is not None else "uninitialized",
-        "model_loaded": emotion_analyzer is not None,
-        "model": "boltuix/bert-emotion",
-    })
+    return jsonify(
+        {
+            "status": "healthy" if emotion_analyzer is not None else "uninitialized",
+            "model_loaded": emotion_analyzer is not None,
+            "model": "boltuix/bert-emotion",
+        }
+    )
+
 
 @app.post("/predict")
 def predict():
@@ -71,15 +76,18 @@ def predict():
         # Normalize label capitalization to match map keys
         label_cap = label.capitalize()
         emoji = EMOTION_EMOJI_MAP.get(label_cap, "❓")
-        return jsonify({
-            "prediction": label_cap,
-            "emoji": emoji,
-            "confidence": score,
-        })
+        return jsonify(
+            {
+                "prediction": label_cap,
+                "emoji": emoji,
+                "confidence": score,
+            }
+        )
     except Exception as e:
         logger.error(f"Prediction error: {e}")
         traceback.print_exc()
         return jsonify({"error": "Internal error"}), 500
+
 
 if __name__ == "__main__":
     if not load_emotion_model():

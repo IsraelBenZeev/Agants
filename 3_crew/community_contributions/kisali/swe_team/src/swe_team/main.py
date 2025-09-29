@@ -20,19 +20,19 @@ The system should prevent the user from withdrawing funds that would leave them 
 class_name = "Account"
 module_name = "accounts.py"
 
+
 def run():
     """
     Run the crew.
     """
     inputs = {
-        'requirements': requirements,
-        'class_name': class_name,
-        'module_name': module_name
+        "requirements": requirements,
+        "class_name": class_name,
+        "module_name": module_name,
     }
-    
-    
+
     SweTeam().crew().kickoff(inputs=inputs)
+
 
 if __name__ == "__main__":
     run()
-    

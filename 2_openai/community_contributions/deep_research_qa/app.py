@@ -19,7 +19,7 @@ if __name__ == "__main__":
     # For Hugging Face Spaces, we don't need inbrowser=True and we want to set share=False
     ui.launch(
         server_name="0.0.0.0",  # Required for Hugging Face Spaces
-        server_port=7860,       # Standard port for Gradio on HF Spaces
-        share=False,            # Don't create public links on HF Spaces
-        inbrowser=False         # Don't try to open browser on server
-    ) 
+        server_port=7860,  # Standard port for Gradio on HF Spaces
+        share=False,  # Don't create public links on HF Spaces
+        inbrowser=False,  # Don't try to open browser on server
+    )

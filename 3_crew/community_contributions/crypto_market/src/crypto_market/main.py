@@ -12,10 +12,10 @@ def run():
     Run the crypto research crew.
     """
     # Create memory directory if it doesn't exist
-    os.makedirs('memory', exist_ok=True)
-    
+    os.makedirs("memory", exist_ok=True)
+
     inputs = {
-        'market_focus': 'DeFi protocols',
+        "market_focus": "DeFi protocols",
     }
 
     # Create and run the crew

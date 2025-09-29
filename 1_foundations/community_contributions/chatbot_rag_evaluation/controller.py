@@ -2,6 +2,7 @@ from chat import Chat
 from rag import Retriever
 from evaluator import Evaluator
 
+
 class ChatbotController:
     def __init__(self):
         self.retriever = Retriever()
@@ -10,7 +11,9 @@ class ChatbotController:
 
     def get_response(self, message, history, recorded_emails):
         chunks = self.retriever.get_relevant_chunks(message)
-        reply, new_recorded_emails = self.chatbot.chat(message, history, recorded_emails, chunks)
+        reply, new_recorded_emails = self.chatbot.chat(
+            message, history, recorded_emails, chunks
+        )
         evaluation = self.evaluator.evaluate(reply, message, history)
 
         while not evaluation.is_acceptable:

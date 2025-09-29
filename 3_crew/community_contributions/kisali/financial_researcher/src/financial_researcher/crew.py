@@ -2,36 +2,33 @@ from crewai import Agent, Crew, Process, Task
 from crewai.project import CrewBase, agent, crew, task
 from crewai_tools import SerperDevTool
 
+
 @CrewBase
-class FinancialResearcher():
+class FinancialResearcher:
     """Financial Researcher crew"""
 
     @agent
     def financial_researcher(self) -> Agent:
         return Agent(
-            config=self.agents_config['financial_researcher'],
+            config=self.agents_config["financial_researcher"],
             verbose=True,
-            tools=[SerperDevTool()]
+            tools=[SerperDevTool()],
         )
 
     @agent
     def financial_analyst(self) -> Agent:
-        return Agent(
-            config=self.agents_config['financial_analyst'],
-            verbose=True
-        )
+        return Agent(config=self.agents_config["financial_analyst"], verbose=True)
 
     @task
     def research_task(self) -> Task:
         return Task(
-            config=self.tasks_config['research_task'],
+            config=self.tasks_config["research_task"],
         )
 
     @task
     def analysis_task(self) -> Task:
         return Task(
-            config=self.tasks_config['analysis_task'],
-            output_file='output/report.md'
+            config=self.tasks_config["analysis_task"], output_file="output/report.md"
         )
 
     @crew

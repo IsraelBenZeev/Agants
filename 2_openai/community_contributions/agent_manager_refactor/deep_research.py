@@ -12,7 +12,10 @@ async def run_chat(user_message: str, chat_history: list):
     chat_history.append({"role": "assistant", "content": "Pensando..."})
     yield chat_history, ""
 
-    messages = [{"role": message["role"], "content": message["content"]} for message in chat_history[:-1]]
+    messages = [
+        {"role": message["role"], "content": message["content"]}
+        for message in chat_history[:-1]
+    ]
 
     result = await Runner.run(
         manager_agent,
@@ -26,10 +29,10 @@ async def run_chat(user_message: str, chat_history: list):
 with gr.Blocks() as ui:
     chat = gr.Chatbot(type="messages", label="Agente de investigación profunda")
     chat_history = gr.State([])
-    
+
     txt = gr.Textbox(placeholder="Escribe aquí…", show_label=False)
     btn = gr.Button("Enviar")
-    
+
     btn.click(
         fn=run_chat,
         inputs=[txt, chat_history],
@@ -42,4 +45,3 @@ with gr.Blocks() as ui:
     )
 
 ui.launch(inbrowser=True)
-

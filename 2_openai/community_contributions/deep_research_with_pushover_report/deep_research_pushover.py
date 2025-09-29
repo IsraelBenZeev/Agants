@@ -22,7 +22,7 @@ async def run_research(query: str):
     if not query.strip():
         yield "❌ Please enter a research query."
         return
-        
+
     manager = PushoverResearchManager()
     async for chunk in manager.run(query):
         yield chunk
@@ -38,12 +38,13 @@ async def run_research_generator(query: str):
 
 def sync_research_wrapper(query: str):
     """Synchronous wrapper for Gradio compatibility"""
+
     async def _run():
         result = ""
         async for chunk in run_research(query):
             result = chunk
         return result
-    
+
     return asyncio.run(_run())
 
 
@@ -54,9 +55,9 @@ with gr.Blocks(
     .gradio-container {
         max-width: 900px !important;
     }
-    """
+    """,
 ) as ui:
-    
+
     gr.Markdown(
         """
         # 🔍 Deep Research with Pushover Notifications
@@ -69,40 +70,40 @@ with gr.Blocks(
         Make sure you have `PUSHOVER_TOKEN` and `PUSHOVER_USER` configured in your `.env` file.
         """
     )
-    
+
     with gr.Row():
         with gr.Column(scale=4):
             query_textbox = gr.Textbox(
                 label="🎯 What would you like to research?",
                 placeholder="e.g., Latest AI Agent frameworks in 2025",
-                lines=2
+                lines=2,
             )
         with gr.Column(scale=1):
             run_button = gr.Button("🚀 Start Research", variant="primary", size="lg")
-    
+
     gr.Markdown("### 📊 Research Progress & Results")
-    
+
     report_output = gr.Markdown(
-        label="Report", 
+        label="Report",
         value="Enter a research query above and click 'Start Research' to begin...",
-        container=True
+        container=True,
     )
-    
+
     # Set up the event handlers
     run_button.click(
-        fn=sync_research_wrapper, 
-        inputs=query_textbox, 
+        fn=sync_research_wrapper,
+        inputs=query_textbox,
         outputs=report_output,
-        show_progress="full"
+        show_progress="full",
     )
-    
+
     query_textbox.submit(
-        fn=sync_research_wrapper, 
-        inputs=query_textbox, 
+        fn=sync_research_wrapper,
+        inputs=query_textbox,
         outputs=report_output,
-        show_progress="full"
+        show_progress="full",
     )
-    
+
     gr.Markdown(
         """
         ---

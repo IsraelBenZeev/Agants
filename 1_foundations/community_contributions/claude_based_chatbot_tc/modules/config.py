@@ -1,6 +1,7 @@
 """
 Configuration and environment setup for the chatbot
 """
+
 import os
 from dotenv import load_dotenv
 

@@ -6,6 +6,7 @@ from email_agent import email_agent
 import asyncio
 from typing import Optional
 
+
 class ResearchManagerAgent:
 
     async def run(
@@ -16,10 +17,12 @@ class ResearchManagerAgent:
         send_email_flag: bool = False,
         recipient_email: Optional[str] = None,
     ):
-        """ Run the deep research process using user-provided clarification answers. """
+        """Run the deep research process using user-provided clarification answers."""
         trace_id = gen_trace_id()
         with trace("Research trace", trace_id=trace_id):
-            print(f"View trace: https://platform.openai.com/traces/trace?trace_id={trace_id}")
+            print(
+                f"View trace: https://platform.openai.com/traces/trace?trace_id={trace_id}"
+            )
             yield f"View trace: https://platform.openai.com/traces/trace?trace_id={trace_id}"
             yield "Planning search based on clarifications..."
 
@@ -27,7 +30,9 @@ class ResearchManagerAgent:
             print(f"Clarifying answers: {clarifying_answers}")
 
             # Plan searches using clarifications and user answers
-            search_plan = await self.plan_searches(query, clarifying_questions, clarifying_answers)
+            search_plan = await self.plan_searches(
+                query, clarifying_questions, clarifying_answers
+            )
 
             yield "Searches planned, starting to search..."
             search_results = await self.perform_searches(search_plan)
@@ -41,12 +46,14 @@ class ResearchManagerAgent:
                 yield "Email sent"
             else:
                 yield "Skipping email step"
-               
+
             yield "Email sent"
             yield report.markdown_report
 
-    async def plan_searches(self, query: str, questions: list[str], answers: list[str]) -> WebSearchPlan:
-        """ Plan the searches to perform based on clarifications """
+    async def plan_searches(
+        self, query: str, questions: list[str], answers: list[str]
+    ) -> WebSearchPlan:
+        """Plan the searches to perform based on clarifications"""
         print("Planning searches...")
 
         # Combine clarifying Q&A into structured prompt
@@ -63,10 +70,12 @@ class ResearchManagerAgent:
         return result.final_output_as(WebSearchPlan)
 
     async def perform_searches(self, search_plan: WebSearchPlan) -> list[str]:
-        """ Perform the searches for the planned queries """
+        """Perform the searches for the planned queries"""
         print("Searching...")
         num_completed = 0
-        tasks = [asyncio.create_task(self.search(item)) for item in search_plan.searches]
+        tasks = [
+            asyncio.create_task(self.search(item)) for item in search_plan.searches
+        ]
         results = []
         for task in asyncio.as_completed(tasks):
             result = await task
@@ -78,7 +87,7 @@ class ResearchManagerAgent:
         return results
 
     async def search(self, item: WebSearchItem) -> Optional[str]:
-        """ Perform a single web search """
+        """Perform a single web search"""
         input_text = f"Search term: {item.query}\nReason for searching: {item.reason}"
         try:
             result = await Runner.run(
@@ -91,9 +100,11 @@ class ResearchManagerAgent:
             return None
 
     async def write_report(self, query: str, search_results: list[str]) -> ReportData:
-        """ Write a markdown report from search results """
+        """Write a markdown report from search results"""
         print("Thinking about report...")
-        input_text = f"Original query: {query}\nSummarized search results: {search_results}"
+        input_text = (
+            f"Original query: {query}\nSummarized search results: {search_results}"
+        )
         result = await Runner.run(
             writer_agent,
             input_text,
@@ -102,7 +113,7 @@ class ResearchManagerAgent:
         return result.final_output_as(ReportData)
 
     async def send_email(self, report: ReportData, recipient_email: str) -> None:
-        """ Send the report via email """
+        """Send the report via email"""
 
         email_prompt = f"""Send the following report as an email.
         To: {recipient_email}

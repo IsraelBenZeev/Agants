@@ -4,31 +4,34 @@ import subprocess
 import tempfile
 from langchain.agents import Tool
 
+
 def markdown_to_pdf(filename: str) -> str:
     """Convert a markdown file to PDF format"""
-    
+
     # Ensure filename has .md extension for input
-    if not filename.endswith('.md'):
-        filename += '.md'
-    
+    if not filename.endswith(".md"):
+        filename += ".md"
+
     # Define paths
     sandbox_dir = "sandbox"
     md_path = os.path.join(sandbox_dir, filename)
-    pdf_filename = filename.replace('.md', '.pdf')
+    pdf_filename = filename.replace(".md", ".pdf")
     pdf_path = os.path.join(sandbox_dir, pdf_filename)
-    
+
     # Check if markdown file exists
     if not os.path.exists(md_path):
         return f"Error: {filename} not found in sandbox directory"
-    
+
     try:
         # Read markdown file
-        with open(md_path, 'r', encoding='utf-8') as f:
+        with open(md_path, "r", encoding="utf-8") as f:
             md_content = f.read()
-        
+
         # Convert markdown to HTML
-        html_content = markdown.markdown(md_content, extensions=['tables', 'fenced_code'])
-        
+        html_content = markdown.markdown(
+            md_content, extensions=["tables", "fenced_code"]
+        )
+
         # Add basic CSS styling with page margins
         html_with_style = f"""
         <!DOCTYPE html>
@@ -106,36 +109,39 @@ def markdown_to_pdf(filename: str) -> str:
         </body>
         </html>
         """
-        
+
         # Convert HTML to PDF using WeasyPrint command-line tool
-        with tempfile.NamedTemporaryFile(mode='w', suffix='.html', delete=False) as temp_html:
+        with tempfile.NamedTemporaryFile(
+            mode="w", suffix=".html", delete=False
+        ) as temp_html:
             temp_html.write(html_with_style)
             temp_html_path = temp_html.name
-        
+
         try:
             # Use WeasyPrint command-line tool
-            result = subprocess.run([
-                'weasyprint', 
-                temp_html_path, 
-                pdf_path
-            ], capture_output=True, text=True)
-            
+            result = subprocess.run(
+                ["weasyprint", temp_html_path, pdf_path], capture_output=True, text=True
+            )
+
             if result.returncode != 0:
                 return f"Error running WeasyPrint: {result.stderr}"
-                
+
         finally:
             # Clean up temporary file
             os.unlink(temp_html_path)
-        
-        return f"Successfully converted {filename} to {pdf_filename} in sandbox directory"
-        
+
+        return (
+            f"Successfully converted {filename} to {pdf_filename} in sandbox directory"
+        )
+
     except Exception as e:
         return f"Error converting {filename} to PDF: {str(e)}"
+
 
 # Create the tool
 def get_markdown_pdf_tool():
     return Tool(
         name="markdown_to_pdf",
         func=markdown_to_pdf,
-        description="Convert a markdown file from the sandbox directory to PDF format. Input should be the filename (with or without .md extension). Example: 'dinner.md' or 'dinner'"
+        description="Convert a markdown file from the sandbox directory to PDF format. Input should be the filename (with or without .md extension). Example: 'dinner.md' or 'dinner'",
     )

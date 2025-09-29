@@ -36,7 +36,10 @@ with gr.Blocks(title="Sidekick", theme=gr.themes.Default(primary_hue="emerald"))
         chatbot = gr.Chatbot(label="Sidekick response", height=300, type="messages")
     with gr.Group():
         with gr.Row():
-            message = gr.Textbox(label="Request", placeholder="Your request to the Sidekick. (leave blank and press return for some examples )")
+            message = gr.Textbox(
+                label="Request",
+                placeholder="Your request to the Sidekick. (leave blank and press return for some examples )",
+            )
         with gr.Row():
             success_criteria = gr.Textbox(
                 label="Success criteria", placeholder="What are your success critiera?"
@@ -47,13 +50,19 @@ with gr.Blocks(title="Sidekick", theme=gr.themes.Default(primary_hue="emerald"))
 
     ui.load(setup, [], [sidekick])
     message.submit(
-        process_message, [sidekick, message, success_criteria, chatbot], [chatbot, sidekick]
+        process_message,
+        [sidekick, message, success_criteria, chatbot],
+        [chatbot, sidekick],
     )
     success_criteria.submit(
-        process_message, [sidekick, message, success_criteria, chatbot], [chatbot, sidekick]
+        process_message,
+        [sidekick, message, success_criteria, chatbot],
+        [chatbot, sidekick],
     )
     go_button.click(
-        process_message, [sidekick, message, success_criteria, chatbot], [chatbot, sidekick]
+        process_message,
+        [sidekick, message, success_criteria, chatbot],
+        [chatbot, sidekick],
     )
     reset_button.click(reset, [], [message, success_criteria, chatbot, sidekick])
 

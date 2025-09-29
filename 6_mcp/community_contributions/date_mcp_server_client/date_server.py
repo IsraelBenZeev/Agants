@@ -13,5 +13,3 @@ async def current_date() -> str:
 
 if __name__ == "__main__":
     mcp.run(transport="stdio")
-
-

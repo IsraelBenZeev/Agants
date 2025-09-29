@@ -1,14 +1,15 @@
 from ghost_writer.models import Scene, Act, Chapter, Book
 
+
 def get_scene_task_prompt(scene: Scene, act: Act, chapter: Chapter) -> str:
     """
     Generates a task prompt for writing a scene based on the provided scene, act, and chapter details.
-    
+
     Args:
         scene (Scene): The scene object containing details about the scene.
         act (Act): The act object containing details about the act.
         chapter (Chapter): The chapter object containing details about the chapter.
-    
+
     Returns:
         str: The generated task prompt.
     """
@@ -27,15 +28,16 @@ def get_scene_task_prompt(scene: Scene, act: Act, chapter: Chapter) -> str:
         - Do not use any headings, just paragraphs.
         - Do not use em dashes.
     """
-    
+
+
 def get_chapter_illustration_prompt(chapter: Chapter, artistic_vision: str) -> str:
     """
     Generates a prompt for illustrating a chapter based on the provided chapter details.
-    
+
     Args:
         chapter (Chapter): The chapter object containing details about the chapter.
         artistic_vision (str): The artistic vision for the illustration.
-    
+
     Returns:
         str: The generated illustration prompt.
     """
@@ -47,15 +49,16 @@ def get_chapter_illustration_prompt(chapter: Chapter, artistic_vision: str) -> s
         
         Here is some additional information from the art director: {artistic_vision}.
     """
-    
+
+
 def get_book_cover_illustration_prompt(book_info: Book, artistic_vision: str) -> str:
     """
     Generates a prompt for illustrating a book cover based on the provided book information.
-    
+
     Args:
         book_info (Book): The book object containing details about the book.
         artistic_vision (str): The artistic vision for the illustration.
-    
+
     Returns:
         str: The generated illustration prompt.
     """

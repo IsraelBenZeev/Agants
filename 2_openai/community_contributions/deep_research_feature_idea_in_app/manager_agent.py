@@ -9,6 +9,7 @@ from proposal_agent import proposal_agent, ProposalDocument
 import asyncio
 from typing import AsyncGenerator
 
+
 class ManagerAgent:
 
     async def run(self, query: str) -> AsyncGenerator[str, None]:
@@ -30,7 +31,6 @@ class ManagerAgent:
             # 3. Feature ideation
             features = await self.generate_features(insights)
             yield "Features generated..."
-
 
             # 4. Product planning (incorporating UI design)
             product_plan = await self.plan_product(features)
@@ -54,7 +54,9 @@ class ManagerAgent:
 
     async def perform_searches(self, search_plan: WebSearchPlan) -> list[str]:
         """Execute each WebSearchItem in parallel and collect results."""
-        tasks = [asyncio.create_task(self.search(item)) for item in search_plan.searches]
+        tasks = [
+            asyncio.create_task(self.search(item)) for item in search_plan.searches
+        ]
         results = []
         for task in asyncio.as_completed(tasks):
             res = await task
@@ -65,7 +67,9 @@ class ManagerAgent:
     async def search(self, item: WebSearchItem) -> str | None:
         """Perform a single web search and return the output."""
         try:
-            result = await Runner.run(search_agent, f"Search term: {item.query}\nReason: {item.reason}")
+            result = await Runner.run(
+                search_agent, f"Search term: {item.query}\nReason: {item.reason}"
+            )
             return str(result.final_output)
         except Exception:
             return None
@@ -80,11 +84,7 @@ class ManagerAgent:
         result = await Runner.run(feature_agent, f"Insights: {insights}")
         return result.final_output_as(FeatureIdea)
 
-
-    async def plan_product(
-        self,
-        features: FeatureIdea
-    ) -> ClarifiedFeature: 
+    async def plan_product(self, features: FeatureIdea) -> ClarifiedFeature:
         prompt = (
             f"Features:\n{features}\n\n"
             "Produce a clarified feature spec with business rationale and concerns."
@@ -97,10 +97,7 @@ class ManagerAgent:
         result = await Runner.run(dev_agent, f"Product plan: {product_plan}")
         return result.final_output_as(DevHandoff)
 
-    async def draft_proposal(
-        self,
-        dev_roadmap: DevHandoff
-    ) -> str:
+    async def draft_proposal(self, dev_roadmap: DevHandoff) -> str:
         prompt = (
             f"Development Roadmap:\n{dev_roadmap}\n\n"
             "Write a polished Markdown proposal for executives, as clear as possible with the given information"

@@ -3,10 +3,12 @@ from pathlib import Path
 from PIL import Image
 from ghost_writer.tools.convert_to_pdf_tool import MarkdownToPDFTool, MarkdownToPDFInput
 
+
 def create_test_image(path: Path):
     """Creates a simple black 100x100 PNG image at the specified path."""
-    image = Image.new('RGB', (100, 100), color='black')
+    image = Image.new("RGB", (100, 100), color="black")
     image.save(path)
+
 
 def test_markdown_to_pdf_tool_with_image(tmp_path):
     # Arrange
@@ -34,8 +36,7 @@ This is a test chapter.
     # Act
     tool = MarkdownToPDFTool()
     input_data = MarkdownToPDFInput(
-        markdown_path=str(md_path),
-        output_pdf_path=str(pdf_path)
+        markdown_path=str(md_path), output_pdf_path=str(pdf_path)
     )
     result = tool.run(**input_data.dict())
 

@@ -6,12 +6,12 @@ from writer_agent import writer_agent
 # Convert agents to tools using .as_tool() method
 search_plan_tool = planner_agent.as_tool(
     tool_name="search_plan_tool",
-    tool_description="Create a comprehensive search plan with multiple search terms for a research query"
+    tool_description="Create a comprehensive search plan with multiple search terms for a research query",
 )
 
 search_tool = search_agent.as_tool(
-    tool_name="search_tool", 
-    tool_description="Perform a web search on a specific term and return a concise summary of results"
+    tool_name="search_tool",
+    tool_description="Perform a web search on a specific term and return a concise summary of results",
 )
 
 research_tools = [search_plan_tool, search_tool]
@@ -44,5 +44,5 @@ research_manager = Agent(
     tools=research_tools,
     handoffs=[writer_agent],
     model="gpt-4o-mini",
-    handoff_description="Gather comprehensive research information on a topic and hand off findings to writer"
+    handoff_description="Gather comprehensive research information on a topic and hand off findings to writer",
 )

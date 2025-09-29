@@ -7,7 +7,7 @@ from PyPDF2 import PdfReader
 
 # Load environment variables
 load_dotenv()
-api_key = os.environ.get('GOOGLE_API_KEY')
+api_key = os.environ.get("GOOGLE_API_KEY")
 
 # Configure Gemini
 genai.configure(api_key=api_key)
@@ -43,6 +43,7 @@ If you don't know the answer, say so.
 With this context, please chat with the user, always staying in character as {name}.
 """
 
+
 def chat(message, history):
     conversation = f"System: {system_prompt}\n"
     for user_msg, bot_msg in history:
@@ -52,7 +53,10 @@ def chat(message, history):
     response = model.generate_content([conversation])
     return response.text
 
+
 if __name__ == "__main__":
     # Make sure to bind to the port Render sets (default: 10000) for Render deployment
     port = int(os.environ.get("PORT", 10000))
-    gr.ChatInterface(chat, chatbot=gr.Chatbot()).launch(server_name="0.0.0.0", server_port=port)
+    gr.ChatInterface(chat, chatbot=gr.Chatbot()).launch(
+        server_name="0.0.0.0", server_port=port
+    )

@@ -6,21 +6,26 @@ from pathlib import Path
 from contextlib import contextmanager
 import os
 
+
 # Context manager for safe pushd/popd behavior
 @contextmanager
 def pushd(directory: Path):
     prev_dir = Path.cwd()
     os.chdir(directory)
-    print(f"Changed directory to: {directory}") 
+    print(f"Changed directory to: {directory}")
     try:
         yield
     finally:
         os.chdir(prev_dir)
         print(f"Returned to directory: {prev_dir}")
 
+
 class MarkdownToPDFInput(BaseModel):
     markdown_path: str = Field(..., description="Path to the input Markdown file.")
-    output_pdf_path: str = Field(..., description="Path where the output PDF will be saved.")
+    output_pdf_path: str = Field(
+        ..., description="Path where the output PDF will be saved."
+    )
+
 
 class MarkdownToPDFTool(BaseTool):
     name: str = "Markdown to PDF Converter"
@@ -45,7 +50,7 @@ class MarkdownToPDFTool(BaseTool):
 
             # Create output directory if needed
             out_path.parent.mkdir(parents=True, exist_ok=True)
-            
+
             pdf.save(str(out_path))
 
         return f"PDF successfully created at: {out_path}"

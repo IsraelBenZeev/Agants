@@ -3,6 +3,7 @@ import requests
 
 pushover_url = "https://api.pushover.net/1/messages.json"
 
+
 class Pushover:
     # notify via pushover
     def __push(self, message):
@@ -12,9 +13,10 @@ class Pushover:
 
     # tools to notify when user is exist on a prompt
     def record_user_details(self, email, name="Anonymous", notes="not provided"):
-        self.__push(f"Recorded interest from {name} with email {email} and notes {notes}")
+        self.__push(
+            f"Recorded interest from {name} with email {email} and notes {notes}"
+        )
         return {"status": "ok"}
-
 
     # tools to notify when user not exist on a prompt
     def record_unknown_question(self, question):

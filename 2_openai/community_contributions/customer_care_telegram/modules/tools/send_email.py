@@ -2,6 +2,7 @@ import smtplib
 from email.mime.text import MIMEText
 import os
 
+
 def send_email(recipient: str, body: str):
     msg = MIMEText(body)
     msg["Subject"] = "Order Summary from Muallim"

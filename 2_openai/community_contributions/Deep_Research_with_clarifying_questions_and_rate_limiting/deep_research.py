@@ -12,6 +12,7 @@ import logging
 
 load_dotenv(override=True)
 
+
 # --- Rate Limiter ---
 class RateLimiter:
     # Rate limit to 2 requests per minute, 10 requests per day
@@ -20,10 +21,10 @@ class RateLimiter:
         self.time_window = time_window  # seconds
         self.request_history = defaultdict(list)
         self.daily_quota = daily_quota
-        self.daily_counts = defaultdict(lambda: {'date': self._today(), 'count': 0})
+        self.daily_counts = defaultdict(lambda: {"date": self._today(), "count": 0})
 
     def _today(self):
-        return datetime.utcnow().strftime('%Y-%m-%d')
+        return datetime.utcnow().strftime("%Y-%m-%d")
 
     def is_rate_limited(self, user_id):
         now = time.time()
@@ -38,18 +39,20 @@ class RateLimiter:
     def is_quota_exceeded(self, user_id):
         today = self._today()
         user_quota = self.daily_counts[user_id]
-        if user_quota['date'] != today:
-            user_quota['date'] = today
-            user_quota['count'] = 0
-        if user_quota['count'] >= self.daily_quota:
+        if user_quota["date"] != today:
+            user_quota["date"] = today
+            user_quota["count"] = 0
+        if user_quota["count"] >= self.daily_quota:
             return True
-        user_quota['count'] += 1
+        user_quota["count"] += 1
         self.daily_counts[user_id] = user_quota
         return False
+
 
 rate_limiter = RateLimiter()
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.DEBUG)
+
 
 async def get_user_id(request: gr.Request = None):
     user_id = "default_user"
@@ -59,11 +62,12 @@ async def get_user_id(request: gr.Request = None):
             if forwarded:
                 user_id = forwarded.split(",")[0].strip()
             else:
-                user_id = getattr(request.client, 'host', 'default_user')
+                user_id = getattr(request.client, "host", "default_user")
         except Exception:
             pass
     logger.debug(f"[RateLimiter] user_id={user_id}")
     return user_id
+
 
 # Step 1 — Generate clarifying questions
 async def get_clarifying_questions(query, request: gr.Request = None):
@@ -76,8 +80,20 @@ async def get_clarifying_questions(query, request: gr.Request = None):
     result = await Runner.run(clarifier_agent, input=query)
     return result.final_output.questions
 
+
 # Step 2 — Run full research pipeline via coordinator agent (handoff style)
-async def run_with_handoff(query, q1, q2, q3, a1, a2, a3, send_email_flag, recipient_email, request: gr.Request = None):
+async def run_with_handoff(
+    query,
+    q1,
+    q2,
+    q3,
+    a1,
+    a2,
+    a3,
+    send_email_flag,
+    recipient_email,
+    request: gr.Request = None,
+):
     user_id = await get_user_id(request)
     if rate_limiter.is_rate_limited(user_id):
         yield "Rate limit exceeded. Please wait a minute."
@@ -96,6 +112,7 @@ async def run_with_handoff(query, q1, q2, q3, a1, a2, a3, send_email_flag, recip
         recipient_email=recipient_email,
     ):
         yield chunk
+
 
 with gr.Blocks(theme=gr.themes.Default(primary_hue="sky")) as ui:
     gr.Markdown("# 🔍 Deep Research Agent (Clarify ➡️ Research ➡️ Email)")
@@ -116,23 +133,35 @@ with gr.Blocks(theme=gr.themes.Default(primary_hue="sky")) as ui:
     email_box = gr.Textbox(label="Recipient Email", visible=False)
 
     # Show/hide email textbox based on checkbox
-    send_email_checkbox.change(fn=lambda checked: gr.update(visible=checked), inputs=send_email_checkbox, outputs=email_box)
+    send_email_checkbox.change(
+        fn=lambda checked: gr.update(visible=checked),
+        inputs=send_email_checkbox,
+        outputs=email_box,
+    )
 
     submit_answers_btn = gr.Button("✅ Submit & Run Full Research")
     report = gr.Markdown(label="📄 Research Report")
 
     # Step 1
     get_questions_btn.click(
-        fn=get_clarifying_questions,
-        inputs=query,
-        outputs=[clar_q1, clar_q2, clar_q3]
+        fn=get_clarifying_questions, inputs=query, outputs=[clar_q1, clar_q2, clar_q3]
     ).then(lambda *_: "", outputs=report)
 
     # Step 2
     submit_answers_btn.click(
         fn=run_with_handoff,
-        inputs=[query, clar_q1, clar_q2, clar_q3, answer_1, answer_2, answer_3, send_email_checkbox, email_box],
-        outputs=report
+        inputs=[
+            query,
+            clar_q1,
+            clar_q2,
+            clar_q3,
+            answer_1,
+            answer_2,
+            answer_3,
+            send_email_checkbox,
+            email_box,
+        ],
+        outputs=report,
     )
 
 ui.launch(inbrowser=True)

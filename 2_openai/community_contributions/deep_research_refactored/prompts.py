@@ -16,7 +16,7 @@ You will be provided with a detailed report. You should use your tool to send on
 report converted into clean, well presented HTML with an appropriate subject line."""
 
 
-######      
+######
 WRITER_AGENT_INSTRUCTIONS = (
     "You are a senior researcher tasked with writing a cohesive report for a research query. "
     "You will be provided with the original query, and some initial research done by a research assistant.\n"

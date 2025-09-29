@@ -19,10 +19,11 @@ INSTRUCTIONS = """You are able to send a nicely formatted HTML email based on a 
 You will be provided with a detailed report. You should use your tool to send one email, providing the 
 report converted into clean, well presented HTML with an appropriate subject line."""
 
+
 @function_tool
-def send_email(email: Email) -> Email: 
-    """ Send an email with the given subject and HTML body """
-    print ("Email Subject: ", email.html_subject)
+def send_email(email: Email) -> Email:
+    """Send an email with the given subject and HTML body"""
+    print("Email Subject: ", email.html_subject)
     return email
 
 
@@ -35,4 +36,6 @@ email_agent = Agent(
     output_type=Email,
 )
 
-email_agent_tool = email_agent.as_tool(tool_name="email_sender", tool_description="Sends an email")
+email_agent_tool = email_agent.as_tool(
+    tool_name="email_sender", tool_description="Sends an email"
+)

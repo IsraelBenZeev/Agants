@@ -6,13 +6,15 @@ from pydantic import BaseModel, Field
 
 
 class PushNotification(BaseModel):
-    """ Message to be sent to the user """
+    """Message to be sent to the user"""
+
     message: str = Field(..., description="Message to be sent to the user.")
 
+
 class PushNotificationTool(BaseTool):
-    
+
     name: str = "Send a notification"
-    description: str = ("Tool to send a push notification to the user.")
+    description: str = "Tool to send a push notification to the user."
     args_schema: Type[BaseModel] = PushNotification
 
     def _run(self, message: str) -> str:

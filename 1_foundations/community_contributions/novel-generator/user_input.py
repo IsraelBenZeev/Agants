@@ -8,9 +8,12 @@ def prompt_with_default(prompt_text, default_value=None, cast_type=str):
         print(f"Invalid input. Using default: {default_value}")
         return default_value
 
+
 def get_user_inputs():
     # 1. Novel genre
-    genre = prompt_with_default("Novel genre (press Enter for default - teen mystery):", "teen mystery")
+    genre = prompt_with_default(
+        "Novel genre (press Enter for default - teen mystery):", "teen mystery"
+    )
 
     # 2. General plot
     plot = input("General plot (Enter for auto-generated plot): ").strip()
@@ -23,11 +26,15 @@ def get_user_inputs():
         title = "Auto-Generated Title"
 
     # 4. Number of pages
-    num_pages = prompt_with_default("Number of pages in novel (Enter for default - 90 pages):", 90, int)
+    num_pages = prompt_with_default(
+        "Number of pages in novel (Enter for default - 90 pages):", 90, int
+    )
     num_words = num_pages * 275
 
     # 5. Number of chapters
-    num_chapters = prompt_with_default("Number of chapters (Enter for default - 15):", 15, int)
+    num_chapters = prompt_with_default(
+        "Number of chapters (Enter for default - 15):", 15, int
+    )
 
     # 6. Max AI tokens
     while True:
@@ -42,8 +49,14 @@ def get_user_inputs():
                 continue
 
             if max_tokens > 300000:
-                print(f"\n⚠️  You entered {max_tokens:,} tokens, which is quite high and may be expensive.")
-                confirm = input("Are you sure you want to use this value? (Yes or No): ").strip().lower()
+                print(
+                    f"\n⚠️  You entered {max_tokens:,} tokens, which is quite high and may be expensive."
+                )
+                confirm = (
+                    input("Are you sure you want to use this value? (Yes or No): ")
+                    .strip()
+                    .lower()
+                )
                 if confirm != "yes":
                     print("Okay, let's try again.\n")
                     continue  # Ask again

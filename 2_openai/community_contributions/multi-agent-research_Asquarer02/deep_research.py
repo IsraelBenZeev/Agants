@@ -4,6 +4,7 @@ from research_manager import ResearchManager
 
 load_dotenv(override=True)
 
+
 async def get_clarifying_questions(query: str):
     """Get clarifying questions for the research query"""
     manager = ResearchManager()
@@ -16,11 +17,13 @@ async def get_clarifying_questions(query: str):
         questions_text += chunk + "\n"
         yield questions_text
 
+
 async def do_research(query: str, clarification_answers: str):
     """Run the research process with the given query and clarification answers"""
     manager = ResearchManager()
     async for chunk in manager.run(query, clarification_answers):
         yield chunk
+
 
 # Custom CSS for better styling
 custom_css = """
@@ -135,73 +138,69 @@ with gr.Blocks(theme=gr.themes.Soft(primary_hue="blue"), css=custom_css) as ui:
         # Header
         with gr.Column(elem_classes="header"):
             gr.Markdown("# 🔍 Enhanced Deep Research")
-            gr.Markdown("Enter your research query and get comprehensive results with AI-powered analysis")
-        
+            gr.Markdown(
+                "Enter your research query and get comprehensive results with AI-powered analysis"
+            )
+
         # Step 1: Query Input
         with gr.Column(elem_classes="section"):
-            gr.Markdown("### Step 1: Enter Your Research Query", elem_classes="section-title")
+            gr.Markdown(
+                "### Step 1: Enter Your Research Query", elem_classes="section-title"
+            )
             query_textbox = gr.Textbox(
                 label="What topic would you like to research?",
                 placeholder="Enter your research query here...",
-                lines=3
+                lines=3,
             )
             get_questions_button = gr.Button(
                 "Get Clarifying Questions",
                 variant="primary",
-                elem_classes="button-primary"
+                elem_classes="button-primary",
             )
-        
+
         # Step 2: Clarifying Questions
         with gr.Column(elem_classes="section"):
-            gr.Markdown("### Step 2: Review Clarifying Questions", elem_classes="section-title")
-            questions_output = gr.Markdown(
-                label="Clarifying Questions",
-                elem_classes="output-box"
+            gr.Markdown(
+                "### Step 2: Review Clarifying Questions", elem_classes="section-title"
             )
-        
+            questions_output = gr.Markdown(
+                label="Clarifying Questions", elem_classes="output-box"
+            )
+
         # Step 3: Provide Answers
         with gr.Column(elem_classes="section"):
-            gr.Markdown("### Step 3: Provide Your Answers", elem_classes="section-title")
+            gr.Markdown(
+                "### Step 3: Provide Your Answers", elem_classes="section-title"
+            )
             clarification_answers = gr.Textbox(
                 label="Answers to Clarifying Questions",
                 placeholder="Enter your answers to the clarifying questions here...",
-                lines=5
+                lines=5,
             )
             do_research_button = gr.Button(
-                "Start Research",
-                variant="primary",
-                elem_classes="button-primary"
+                "Start Research", variant="primary", elem_classes="button-primary"
             )
-        
+
         # Step 4: Research Results
         with gr.Column(elem_classes="section"):
             gr.Markdown("### Step 4: Research Results", elem_classes="section-title")
-            report = gr.Markdown(
-                label="Research Report",
-                elem_classes="output-box"
-            )
-        
+            report = gr.Markdown(label="Research Report", elem_classes="output-box")
+
         # Progress indicator
         # with gr.Column(elem_classes="section"):
         #     gr.Markdown("### Progress", elem_classes="section-title")
         #     progress = gr.Markdown("Waiting to start...", elem_classes="progress")
-    
+
     # Event handlers
     get_questions_button.click(
-        fn=get_clarifying_questions,
-        inputs=query_textbox,
-        outputs=questions_output
+        fn=get_clarifying_questions, inputs=query_textbox, outputs=questions_output
     )
     query_textbox.submit(
-        fn=get_clarifying_questions,
-        inputs=query_textbox,
-        outputs=questions_output
+        fn=get_clarifying_questions, inputs=query_textbox, outputs=questions_output
     )
-    
+
     do_research_button.click(
-        fn=do_research,
-        inputs=[query_textbox, clarification_answers],
-        outputs=report
+        fn=do_research, inputs=[query_textbox, clarification_answers], outputs=report
     )
 
 ui.launch(inbrowser=True, share=True)

@@ -4,8 +4,12 @@ from typing import List
 from agents import Agent
 from models import llama3_model  # your shared instance
 
+
 class EvaluationFeedback(BaseModel):
-    suggestions: List[str] = Field(description="Suggestions to improve the research report")
+    suggestions: List[str] = Field(
+        description="Suggestions to improve the research report"
+    )
+
 
 INSTRUCTIONS = """
 You are a critical reviewer. Evaluate the quality, clarity, completeness, and relevance of the research report.

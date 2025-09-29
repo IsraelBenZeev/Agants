@@ -1,8 +1,10 @@
 """
 Push notification system using Pushover
 """
+
 import requests
 from .config import PUSHOVER_USER, PUSHOVER_TOKEN
+
 
 def push(text):
     """Send push notifications via Pushover"""
@@ -14,7 +16,7 @@ def push(text):
                 "token": PUSHOVER_TOKEN,
                 "user": PUSHOVER_USER,
                 "message": text,
-            }
+            },
         )
     else:
         print(f"Push notification (not sent): {text}")

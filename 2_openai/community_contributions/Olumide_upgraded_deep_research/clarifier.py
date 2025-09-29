@@ -1,10 +1,12 @@
 from agents import Agent
 from pydantic import BaseModel, Field
 
+
 class ClarifierOutput(BaseModel):
     questions: list[str] = Field(
         description="Up to 3 clarifying questions for the user."
     )
+
 
 INSTRUCTIONS = """
 You are a Clarifier Agent. Given a query, ask the user up to 3 clarifying questions 

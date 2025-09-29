@@ -10,22 +10,24 @@ import os
 ratelimit_api = os.getenv("RATELIMIT_API")
 request_token = os.getenv("REQUEST_TOKEN")
 
+
 class ResearchManager:
 
     async def run(self, query: str, email: str):
         try:
             # implementation of ratelimiter here
             response = requests.post(
-                ratelimit_api,
-                headers={"custom-header": request_token}
+                ratelimit_api, headers={"custom-header": request_token}
             )
             status_code = response.status_code
 
-            if (status_code == 429):
+            if status_code == 429:
                 raise Exception("Too many requests! Please try again tomorrow.")
 
-            elif (status_code != 201):
-                raise Exception(f"Unexpected status code from rate limiter: {status_code}")
+            elif status_code != 201:
+                raise Exception(
+                    f"Unexpected status code from rate limiter: {status_code}"
+                )
 
             """ Run the deep research process, yielding the status updates and the final report"""
             yield "Initiating..."
@@ -45,9 +47,8 @@ class ResearchManager:
         except Exception as e:
             yield str(e)
 
-
     async def plan_searches(self, query: str) -> WebSearchPlan:
-        """ Plan the searches to perform for the query """
+        """Plan the searches to perform for the query"""
         print("Planning searches...")
         result = await Runner.run(
             planner_agent,
@@ -57,10 +58,12 @@ class ResearchManager:
         return result.final_output_as(WebSearchPlan)
 
     async def perform_searches(self, search_plan: WebSearchPlan) -> list[str]:
-        """ Perform the searches to perform for the query """
+        """Perform the searches to perform for the query"""
         print("Searching...")
         num_completed = 0
-        tasks = [asyncio.create_task(self.search(item)) for item in search_plan.searches]
+        tasks = [
+            asyncio.create_task(self.search(item)) for item in search_plan.searches
+        ]
         results = []
         for task in asyncio.as_completed(tasks):
             result = await task
@@ -72,7 +75,7 @@ class ResearchManager:
         return results
 
     async def search(self, item: WebSearchItem) -> str | None:
-        """ Perform a search for the query """
+        """Perform a search for the query"""
         input = f"Search term: {item.query}\nReason for searching: {item.reason}"
         try:
             result = await Runner.run(
@@ -84,7 +87,7 @@ class ResearchManager:
             return None
 
     async def write_report(self, query: str, search_results: list[str]) -> ReportData:
-        """ Write the report for the query """
+        """Write the report for the query"""
         print("Thinking about report...")
         input = f"Original query: {query}\nSummarized search results: {search_results}"
         result = await Runner.run(

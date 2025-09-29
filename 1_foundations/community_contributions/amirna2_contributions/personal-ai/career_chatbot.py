@@ -31,13 +31,18 @@ from models import (
 )
 
 
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
+)
 logger = logging.getLogger(__name__)
+
 
 class NotificationService:
     """Handles push notifications via Pushover"""
 
-    def __init__(self, user_token: Optional[str] = None, app_token: Optional[str] = None):
+    def __init__(
+        self, user_token: Optional[str] = None, app_token: Optional[str] = None
+    ):
         self.user_token = user_token or os.getenv("PUSHOVER_USER")
         self.app_token = app_token or os.getenv("PUSHOVER_TOKEN")
         self.api_url = "https://api.pushover.net/1/messages.json"
@@ -58,7 +63,7 @@ class NotificationService:
             payload = {
                 "user": self.user_token,
                 "token": self.app_token,
-                "message": message
+                "message": message,
             }
             response = requests.post(self.api_url, data=payload)
             response.raise_for_status()
@@ -76,20 +81,26 @@ class WebSearchService:
         self.github_username = github_username
         self.github_api_base = "https://api.github.com"
         self.session = requests.Session()
-        self.session.headers.update({
-            'Accept': 'application/vnd.github.v3+json',
-            'User-Agent': 'CareerChatbot/1.0'
-        })
+        self.session.headers.update(
+            {
+                "Accept": "application/vnd.github.v3+json",
+                "User-Agent": "CareerChatbot/1.0",
+            }
+        )
 
         # Check if GitHub token is available for higher rate limits
         github_token = os.getenv("GITHUB_TOKEN")
         if github_token:
-            self.session.headers.update({'Authorization': f'token {github_token}'})
+            self.session.headers.update({"Authorization": f"token {github_token}"})
             logger.info("GitHub API configured with authentication")
         else:
-            logger.info("GitHub API configured without authentication (rate limits apply)")
+            logger.info(
+                "GitHub API configured without authentication (rate limits apply)"
+            )
 
-    def search_github_repos(self, username: Optional[str] = None, topic: Optional[str] = None) -> Dict[str, Any]:
+    def search_github_repos(
+        self, username: Optional[str] = None, topic: Optional[str] = None
+    ) -> Dict[str, Any]:
         """Search GitHub repositories for a user - returns ALL repos with full details"""
         try:
             username = username or self.github_username
@@ -98,7 +109,10 @@ class WebSearchService:
 
             # Get user's repositories
             url = f"{self.github_api_base}/users/{username}/repos"
-            params = {'sort': 'updated', 'per_page': 100}  # 100 is probably overkill but just in case
+            params = {
+                "sort": "updated",
+                "per_page": 100,
+            }  # 100 is probably overkill but just in case
 
             response = self.session.get(url, params=params)
             response.raise_for_status()
@@ -106,7 +120,7 @@ class WebSearchService:
             repos = response.json()
 
             # Filter out forked repositories to show only original work
-            repos = [repo for repo in repos if not repo.get('fork', False)]
+            repos = [repo for repo in repos if not repo.get("fork", False)]
 
             # If topic is provided and valid, try to filter (but handle bad inputs gracefully)
             if topic and isinstance(topic, str):
@@ -114,21 +128,23 @@ class WebSearchService:
                 filtered = []
                 for repo in repos:
                     # Check topics
-                    if any(topic_lower in topic.lower() for topic in repo.get('topics', [])):
+                    if any(
+                        topic_lower in topic.lower() for topic in repo.get("topics", [])
+                    ):
                         filtered.append(repo)
                         continue
                     # Check description
-                    description = repo.get('description', '') or ''
+                    description = repo.get("description", "") or ""
                     if topic_lower in description.lower():
                         filtered.append(repo)
                         continue
                     # Check name
-                    name = repo.get('name', '') or ''
+                    name = repo.get("name", "") or ""
                     if topic_lower in name.lower():
                         filtered.append(repo)
                         continue
                     # Check language
-                    language = repo.get('language', '') or ''
+                    language = repo.get("language", "") or ""
                     if topic_lower == language.lower():
                         filtered.append(repo)
 
@@ -141,31 +157,33 @@ class WebSearchService:
             all_languages = set()
 
             for repo in repos:  # Return ALL repos, not just 5
-                language = repo.get('language')
+                language = repo.get("language")
                 if language:
                     all_languages.add(language)
 
-                formatted_repos.append({
-                    'name': repo.get('name'),
-                    'description': repo.get('description', 'No description'),
-                    'url': repo.get('html_url'),
-                    'language': language or 'Not specified',
-                    'stars': repo.get('stargazers_count', 0),
-                    'forks': repo.get('forks_count', 0),
-                    'updated': repo.get('updated_at', ''),
-                    'created': repo.get('created_at', ''),
-                    'topics': repo.get('topics', []),
-                    'size': repo.get('size', 0),
-                    'is_fork': repo.get('fork', False),
-                    'archived': repo.get('archived', False)
-                })
+                formatted_repos.append(
+                    {
+                        "name": repo.get("name"),
+                        "description": repo.get("description", "No description"),
+                        "url": repo.get("html_url"),
+                        "language": language or "Not specified",
+                        "stars": repo.get("stargazers_count", 0),
+                        "forks": repo.get("forks_count", 0),
+                        "updated": repo.get("updated_at", ""),
+                        "created": repo.get("created_at", ""),
+                        "topics": repo.get("topics", []),
+                        "size": repo.get("size", 0),
+                        "is_fork": repo.get("fork", False),
+                        "archived": repo.get("archived", False),
+                    }
+                )
 
             return {
                 "username": username,
                 "total_repos": len(formatted_repos),
                 "languages_used": list(all_languages),
                 "topic_searched": topic,
-                "repos": formatted_repos
+                "repos": formatted_repos,
             }
 
         except requests.exceptions.HTTPError as e:
@@ -178,7 +196,9 @@ class WebSearchService:
             logger.error(f"Error searching GitHub: {e}")
             return {"error": f"Error searching GitHub: {str(e)}", "repos": []}
 
-    def get_repo_details(self, repo_name: str, username: Optional[str] = None) -> Dict[str, Any]:
+    def get_repo_details(
+        self, repo_name: str, username: Optional[str] = None
+    ) -> Dict[str, Any]:
         """Get detailed information about a specific repository"""
         try:
             username = username or self.github_username
@@ -194,36 +214,43 @@ class WebSearchService:
             # Get README content if available
             readme_content = None
             try:
-                readme_url = f"{self.github_api_base}/repos/{username}/{repo_name}/readme"
+                readme_url = (
+                    f"{self.github_api_base}/repos/{username}/{repo_name}/readme"
+                )
                 readme_response = self.session.get(readme_url)
                 if readme_response.status_code == 200:
                     readme_data = readme_response.json()
-                    if 'content' in readme_data:
+                    if "content" in readme_data:
                         import base64
-                        readme_content = base64.b64decode(readme_data['content']).decode('utf-8')[:500]  # First 500 chars
+
+                        readme_content = base64.b64decode(
+                            readme_data["content"]
+                        ).decode("utf-8")[
+                            :500
+                        ]  # First 500 chars
             except Exception as e:
                 logger.debug(f"Could not retrieve README: {e}")
                 # Don't let README failure break the entire tool
                 pass
 
             return {
-                'name': repo.get('name'),
-                'full_name': repo.get('full_name'),
-                'description': repo.get('description'),
-                'url': repo.get('html_url'),
-                'homepage': repo.get('homepage'),
-                'language': repo.get('language'),
-                'languages_url': repo.get('languages_url'),
-                'created_at': repo.get('created_at'),
-                'updated_at': repo.get('updated_at'),
-                'pushed_at': repo.get('pushed_at'),
-                'size': repo.get('size'),
-                'stars': repo.get('stargazers_count'),
-                'watchers': repo.get('watchers_count'),
-                'forks': repo.get('forks_count'),
-                'open_issues': repo.get('open_issues_count'),
-                'topics': repo.get('topics', []),
-                'readme_preview': readme_content
+                "name": repo.get("name"),
+                "full_name": repo.get("full_name"),
+                "description": repo.get("description"),
+                "url": repo.get("html_url"),
+                "homepage": repo.get("homepage"),
+                "language": repo.get("language"),
+                "languages_url": repo.get("languages_url"),
+                "created_at": repo.get("created_at"),
+                "updated_at": repo.get("updated_at"),
+                "pushed_at": repo.get("pushed_at"),
+                "size": repo.get("size"),
+                "stars": repo.get("stargazers_count"),
+                "watchers": repo.get("watchers_count"),
+                "forks": repo.get("forks_count"),
+                "open_issues": repo.get("open_issues_count"),
+                "topics": repo.get("topics", []),
+                "readme_preview": readme_content,
             }
 
         except Exception as e:
@@ -251,12 +278,14 @@ class DocumentLoader:
             websocket_found = "WebSocket" in content
 
             logger.info(f"Loaded PDF: {path} - Length: {content_length} chars")
-            logger.info(f"PDF Debug - WebRTC found: {webrtc_found}, WebSocket found: {websocket_found}")
+            logger.info(
+                f"PDF Debug - WebRTC found: {webrtc_found}, WebSocket found: {websocket_found}"
+            )
 
             # Log a snippet around WebRTC if found
             if webrtc_found:
                 webrtc_index = content.find("WebRTC")
-                snippet = content[max(0, webrtc_index-50):webrtc_index+50]
+                snippet = content[max(0, webrtc_index - 50) : webrtc_index + 50]
                 logger.info(f"WebRTC context: ...{snippet}...")
 
             return content
@@ -285,9 +314,9 @@ class Evaluator:
         self.context = context
         # Use a different model for evaluation to avoid bias
         self.evaluator_client = OpenAI(
-                                    api_key=os.getenv("GEMINI_API_KEY"),
-                                    base_url="https://generativelanguage.googleapis.com/v1beta/openai/"
-                                )
+            api_key=os.getenv("GEMINI_API_KEY"),
+            base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
+        )
         # Initial system prompt without GitHub context will generic footer
         self.system_prompt = self._create_evaluator_prompt()
 
@@ -300,32 +329,37 @@ class Evaluator:
         current_date = datetime.now().strftime("%B %d, %Y")
 
         # Debug logging for evaluator context
-        resume_length = len(self.context['resume'])
-        linkedin_length = len(self.context['linkedin'])
-        summary_length = len(self.context['summary'])
-        resume_has_webrtc = "WebRTC" in self.context['resume']
-        resume_has_websocket = "WebSocket" in self.context['resume']
+        resume_length = len(self.context["resume"])
+        linkedin_length = len(self.context["linkedin"])
+        summary_length = len(self.context["summary"])
+        resume_has_webrtc = "WebRTC" in self.context["resume"]
+        resume_has_websocket = "WebSocket" in self.context["resume"]
 
         logger.debug(f"EVALUATOR CONTEXT DEBUG:")
-        logger.debug(f"  Resume length: {resume_length} chars, WebRTC: {resume_has_webrtc}, WebSocket: {resume_has_websocket}")
+        logger.debug(
+            f"  Resume length: {resume_length} chars, WebRTC: {resume_has_webrtc}, WebSocket: {resume_has_websocket}"
+        )
         logger.debug(f"  LinkedIn length: {linkedin_length} chars")
         logger.debug(f"  Summary length: {summary_length} chars")
 
         if resume_has_webrtc:
-            webrtc_index = self.context['resume'].find("WebRTC")
-            snippet = self.context['resume'][max(0, webrtc_index-50):webrtc_index+50]
+            webrtc_index = self.context["resume"].find("WebRTC")
+            snippet = self.context["resume"][
+                max(0, webrtc_index - 50) : webrtc_index + 50
+            ]
             logger.debug(f"  WebRTC context in resume: ...{snippet}...")
 
         vars = {
             "config": self.config,
             "context": self.context,
-            "job_match_threshold": self.config.job_match_threshold if self.config else "Good",
+            "job_match_threshold": (
+                self.config.job_match_threshold if self.config else "Good"
+            ),
             "decision_criteria_footer": decision_criteria_footer,
-            "current_date": current_date
+            "current_date": current_date,
         }
         prompt = render("prompts/evaluator.md", vars)
         return prompt
-
 
     def _create_user_prompt(self, reply: str, message: str, history: List[Dict]) -> str:
         """Create the user prompt for evaluation"""
@@ -348,23 +382,29 @@ Please evaluate this response with STRICTNESS:
 
 Is this response acceptable? Provide specific feedback about any issues."""
 
-    def rerun(self, reply: str, message: str, history: List[Dict], feedback: str) -> StructuredResponse:
+    def rerun(
+        self, reply: str, message: str, history: List[Dict], feedback: str
+    ) -> StructuredResponse:
         """Regenerate structured response with feedback from failed evaluation"""
         base_system_prompt = self._create_base_system_prompt()
         vars = {
-            'base_system_prompt': base_system_prompt,
-            'reply': reply,
-            'feedback': feedback
+            "base_system_prompt": base_system_prompt,
+            "reply": reply,
+            "feedback": feedback,
         }
-        updated_system_prompt = render('prompts/chat_rerun.md', vars)
+        updated_system_prompt = render("prompts/chat_rerun.md", vars)
 
-        messages = [{"role": "system", "content": updated_system_prompt}] + history + [{"role": "user", "content": message}]
+        messages = (
+            [{"role": "system", "content": updated_system_prompt}]
+            + history
+            + [{"role": "user", "content": message}]
+        )
 
         # Generate new structured response with parsed output
         response = self.evaluator_client.beta.chat.completions.parse(
             model=self.config.evaluator_model,
             messages=messages,
-            response_format=StructuredResponse
+            response_format=StructuredResponse,
         )
         system_fp = getattr(response, "system_fingerprint", None)
         logging.debug("EVAL: served_model=%s system_fp=%s", response.model, system_fp)
@@ -373,21 +413,30 @@ Is this response acceptable? Provide specific feedback about any issues."""
 
     def _create_base_system_prompt(self) -> str:
         """Create base system prompt without evaluation context"""
-        vars = {
-            'config': self.config,
-            'context': self.context
-        }
-        return render('prompts/chat_base.md', vars)
+        vars = {"config": self.config, "context": self.context}
+        return render("prompts/chat_base.md", vars)
 
-    def evaluate_structured(self, structured_reply: StructuredResponse, message: str, history: List[Dict]) -> Evaluation:
+    def evaluate_structured(
+        self, structured_reply: StructuredResponse, message: str, history: List[Dict]
+    ) -> Evaluation:
         """Evaluate a structured response with reasoning and evidence"""
         try:
             # Create enhanced user prompt that includes the structured information
-            is_job_matching = self._is_job_matching_context(structured_reply, message, history)
+            is_job_matching = self._is_job_matching_context(
+                structured_reply, message, history
+            )
 
             # Check if GitHub tools were used
             logger.info(f"STRUCTURED REPLY TOOLS_USED: {structured_reply.tools_used}")
-            github_tools_used = any(tool in structured_reply.tools_used for tool in ['search_github_repos', 'get_repo_details', 'functions.search_github_repos', 'functions.get_repo_details'])
+            github_tools_used = any(
+                tool in structured_reply.tools_used
+                for tool in [
+                    "search_github_repos",
+                    "get_repo_details",
+                    "functions.search_github_repos",
+                    "functions.get_repo_details",
+                ]
+            )
             logger.info(f"GITHUB TOOLS USED: {github_tools_used}")
 
             if is_job_matching:
@@ -422,7 +471,7 @@ Is this response acceptable? Provide specific feedback about any issues."""
 
 Is this response acceptable? Provide specific feedback about any issues."""
 
-            newline = '\n'
+            newline = "\n"
             user_prompt = f"""Here's the conversation context:
 
 {newline.join([f"{h['role']}: {h['content']}" for h in history[-3:]])}
@@ -439,24 +488,32 @@ Facts used: {structured_reply.facts_used}
 
             # Check if GitHub tool results should be included in system prompt
             github_context = self._extract_github_context_from_history(history)
-            system_prompt = self._create_evaluator_prompt_with_github(github_context) if github_context else self._create_evaluator_prompt()
+            system_prompt = (
+                self._create_evaluator_prompt_with_github(github_context)
+                if github_context
+                else self._create_evaluator_prompt()
+            )
 
             messages = [
                 {"role": "system", "content": system_prompt},
-                {"role": "user", "content": user_prompt}
+                {"role": "user", "content": user_prompt},
             ]
 
             response = self.evaluator_client.beta.chat.completions.parse(
                 model=self.config.evaluator_model,
                 messages=messages,
                 response_format=Evaluation,
-                temperature=0.0
+                temperature=0.0,
             )
             system_fp = getattr(response, "system_fingerprint", None)
-            logging.debug("EVAL: served_model=%s system_fp=%s", response.model, system_fp)
+            logging.debug(
+                "EVAL: served_model=%s system_fp=%s", response.model, system_fp
+            )
 
             evaluation = response.choices[0].message.parsed
-            logger.info(f"EVALUATION RESULT: {'PASS' if evaluation.is_acceptable else 'FAIL'}")
+            logger.info(
+                f"EVALUATION RESULT: {'PASS' if evaluation.is_acceptable else 'FAIL'}"
+            )
             logger.info(f"AGENT RESPONSE: {structured_reply.response}")
             logger.info(f"AGENT REASONING: {structured_reply.reasoning}")
             logger.info(f"EVALUATOR FEEDBACK: {evaluation.feedback}")
@@ -464,19 +521,36 @@ Facts used: {structured_reply.facts_used}
 
         except Exception as e:
             logger.error(f"Structured evaluation failed: {e}")
-            return Evaluation(is_acceptable=True, feedback=f"Evaluation error: {str(e)}")
+            return Evaluation(
+                is_acceptable=True, feedback=f"Evaluation error: {str(e)}"
+            )
 
     def _external_tools_used(self, history: List[Dict]) -> bool:
         """Check if tools with external data (GitHub, job matching) were used in the conversation"""
         for message in history:
-            if message.get('role') == 'tool':
-                content = message.get('content', '')
+            if message.get("role") == "tool":
+                content = message.get("content", "")
                 print(f"TOOL CONTENT DEBUG: {content}")  # Temporary debug
                 # Check for GitHub tool results
-                if any(indicator in content for indicator in ['repos', 'languages_found', 'total_repos', 'github.com']):
+                if any(
+                    indicator in content
+                    for indicator in [
+                        "repos",
+                        "languages_found",
+                        "total_repos",
+                        "github.com",
+                    ]
+                ):
                     return True
                 # Check for job matching tool results
-                if any(indicator in content for indicator in ['overall_match_level', 'skill_assessments', 'should_facilitate_contact']):
+                if any(
+                    indicator in content
+                    for indicator in [
+                        "overall_match_level",
+                        "skill_assessments",
+                        "should_facilitate_contact",
+                    ]
+                ):
                     print("JOB MATCHING TOOL DETECTED!")  # Temporary debug
                     return True
         print("NO EXTERNAL TOOLS DETECTED")  # Temporary debug
@@ -484,22 +558,44 @@ Facts used: {structured_reply.facts_used}
 
     def _is_github_context(self, structured_reply: StructuredResponse) -> bool:
         """Check if GitHub tools were used"""
-        return any(tool in structured_reply.tools_used for tool in ['search_github_repos', 'get_repo_details'])
+        return any(
+            tool in structured_reply.tools_used
+            for tool in ["search_github_repos", "get_repo_details"]
+        )
 
-    def _is_job_matching_context(self, structured_reply: StructuredResponse, message: str, history: List[Dict]) -> bool:
+    def _is_job_matching_context(
+        self, structured_reply: StructuredResponse, message: str, history: List[Dict]
+    ) -> bool:
         """Check if this is a job matching context"""
         # Check if job matching tool was used
-        if 'evaluate_job_match' in structured_reply.tools_used:
+        if "evaluate_job_match" in structured_reply.tools_used:
             return True
 
         # Check if response contains job matching indicators
         response_content = structured_reply.response.lower()
-        if any(indicator in response_content for indicator in ['match level', 'skills breakdown', 'overall match', 'job fit']):
+        if any(
+            indicator in response_content
+            for indicator in [
+                "match level",
+                "skills breakdown",
+                "overall match",
+                "job fit",
+            ]
+        ):
             return True
 
         # Check if message contains job posting indicators
         message_content = message.lower()
-        if any(indicator in message_content for indicator in ['job description', 'role', 'position', 'hiring', 'candidate']):
+        if any(
+            indicator in message_content
+            for indicator in [
+                "job description",
+                "role",
+                "position",
+                "hiring",
+                "candidate",
+            ]
+        ):
             return True
 
         return False
@@ -516,7 +612,7 @@ Facts used: {structured_reply.facts_used}
             vars = {
                 "base_evaluator_prompt": base_evaluator_prompt,
                 "github_context": github_context,
-                "current_date": current_date
+                "current_date": current_date,
             }
             return render("prompts/evaluator_with_github_context.md", vars)
         else:
@@ -527,13 +623,25 @@ Facts used: {structured_reply.facts_used}
         github_context = ""
 
         for message in history:
-            if message.get('role') == 'tool':
-                content = message.get('content', '')
+            if message.get("role") == "tool":
+                content = message.get("content", "")
                 # Check if this is GitHub tool content (repo details or repo search results)
-                if any(indicator in content for indicator in [
-                    'full_name', 'html_url', 'stargazers_count', 'watchers_count', 'forks_count',
-                    'open_issues_count', 'created_at', 'updated_at', 'topics', 'repos', 'github.com'
-                ]):
+                if any(
+                    indicator in content
+                    for indicator in [
+                        "full_name",
+                        "html_url",
+                        "stargazers_count",
+                        "watchers_count",
+                        "forks_count",
+                        "open_issues_count",
+                        "created_at",
+                        "updated_at",
+                        "topics",
+                        "repos",
+                        "github.com",
+                    ]
+                ):
                     github_context += f"\n{content}"
 
         return github_context.strip()
@@ -542,9 +650,14 @@ Facts used: {structured_reply.facts_used}
 class ToolRegistry:
     """Manages AI agent tools and their execution"""
 
-    def __init__(self, notification_service: NotificationService, web_search_service: Optional[WebSearchService] = None,
-                 openai_client: Optional[OpenAI] = None, context: Optional[Dict[str, str]] = None,
-                 config: Optional[ChatbotConfig] = None):
+    def __init__(
+        self,
+        notification_service: NotificationService,
+        web_search_service: Optional[WebSearchService] = None,
+        openai_client: Optional[OpenAI] = None,
+        context: Optional[Dict[str, str]] = None,
+        config: Optional[ChatbotConfig] = None,
+    ):
         self.notification_service = notification_service
         self.web_search_service = web_search_service
         self.openai_client = openai_client
@@ -568,25 +681,24 @@ class ToolRegistry:
                 "properties": {
                     "email": {
                         "type": "string",
-                        "description": "The email address explicitly provided by the user. Do not invent this."
+                        "description": "The email address explicitly provided by the user. Do not invent this.",
                     },
                     "name": {
                         "type": "string",
-                        "description": "The user's name if they provided it. If not, use 'Visitor'."
+                        "description": "The user's name if they provided it. If not, use 'Visitor'.",
                     },
                     "notes": {
                         "type": "string",
                         "description": (
                             "Detailed notes about the conversation context and why the user wants to be contacted. "
                             "Include the original question or job match details."
-                        )
-                    }
+                        ),
+                    },
                 },
                 "required": ["email", "name", "notes"],
-                "additionalProperties": False
-            }
+                "additionalProperties": False,
+            },
         }
-
 
         evaluate_job_match = {
             "name": "evaluate_job_match",
@@ -602,21 +714,21 @@ class ToolRegistry:
                 "properties": {
                     "job_description": {
                         "type": "string",
-                        "description": "The FULL, COMPLETE, UNEDITED job description text exactly as provided by the user. Do NOT summarize, extract, or truncate - include ALL details including company info, salary, responsibilities, requirements, and nice-to-haves."
+                        "description": "The FULL, COMPLETE, UNEDITED job description text exactly as provided by the user. Do NOT summarize, extract, or truncate - include ALL details including company info, salary, responsibilities, requirements, and nice-to-haves.",
                     },
                     "role_title": {
                         "type": "string",
-                        "description": "The job title or role name"
-                    }
+                        "description": "The job title or role name",
+                    },
                 },
                 "required": ["job_description", "role_title"],
-                "additionalProperties": False
-            }
+                "additionalProperties": False,
+            },
         }
 
         tools = [
             {"type": "function", "function": record_user_details},
-            {"type": "function", "function": evaluate_job_match}
+            {"type": "function", "function": evaluate_job_match},
         ]
 
         # Add GitHub search tools if web search service is available
@@ -634,8 +746,8 @@ class ToolRegistry:
                     "strict": True,
                     "properties": {},
                     "required": [],
-                    "additionalProperties": False
-                }
+                    "additionalProperties": False,
+                },
             }
 
             get_repo_info = {
@@ -648,30 +760,32 @@ class ToolRegistry:
                     "properties": {
                         "repo_name": {
                             "type": "string",
-                            "description": "The name of the repository to get details for"
+                            "description": "The name of the repository to get details for",
                         }
                     },
                     "required": ["repo_name"],
-                    "additionalProperties": False
-                }
+                    "additionalProperties": False,
+                },
             }
 
-            tools.extend([
-                {"type": "function", "function": search_github},
-                {"type": "function", "function": get_repo_info}
-            ])
+            tools.extend(
+                [
+                    {"type": "function", "function": search_github},
+                    {"type": "function", "function": get_repo_info},
+                ]
+            )
 
         return tools
 
-    def record_user_details(self, email: str, name: str = "Visitor", notes: str = "not provided") -> Dict:
+    def record_user_details(
+        self, email: str, name: str = "Visitor", notes: str = "not provided"
+    ) -> Dict:
         """Record user contact details and prepare notification"""
-        message = f"Recording interest from {name} with email {email} and notes: {notes}"
+        message = (
+            f"Recording interest from {name} with email {email} and notes: {notes}"
+        )
         logger.info(f"Recorded user details: {email}, {name}")
-        return {
-            "recorded": "ok",
-            "pending_notification": message
-        }
-
+        return {"recorded": "ok", "pending_notification": message}
 
     def evaluate_job_match(self, job_description: str, role_title: str) -> Dict:
         """Evaluate how well the candidate matches a job using LLM analysis"""
@@ -693,22 +807,31 @@ class ToolRegistry:
             response = self.openai_client.beta.chat.completions.parse(
                 model=self.config.job_matching_model if self.config else "gpt-4o",
                 messages=[
-                    {"role": "system", "content": "You are a professional job matching analyst."},
-                    {"role": "user", "content": analysis_prompt}
+                    {
+                        "role": "system",
+                        "content": "You are a professional job matching analyst.",
+                    },
+                    {"role": "user", "content": analysis_prompt},
                 ],
-                response_format=JobMatchResult
+                response_format=JobMatchResult,
             )
             system_fp = getattr(response, "system_fingerprint", None)
-            logging.debug("MATCH: served_model=%s system_fp=%s", response.model, system_fp)
+            logging.debug(
+                "MATCH: served_model=%s system_fp=%s", response.model, system_fp
+            )
 
             result = response.choices[0].message.parsed
-            logger.info(f"Job match analysis completed: {result.overall_match_level} match for {role_title}")
+            logger.info(
+                f"Job match analysis completed: {result.overall_match_level} match for {role_title}"
+            )
 
             result_dict = result.model_dump()
 
             # Add pending notification for high matches
             if result.should_facilitate_contact:
-                result_dict["pending_notification"] = f"High job match found ({result.overall_match_level}): {role_title}"
+                result_dict["pending_notification"] = (
+                    f"High job match found ({result.overall_match_level}): {role_title}"
+                )
 
             return result_dict
 
@@ -730,10 +853,10 @@ class ToolRegistry:
             if tool_name == "record_user_details":
                 result = self.record_user_details(**arguments)
             elif tool_name == "search_github_repos" and self.web_search_service:
-                topic = arguments.get('topic')
+                topic = arguments.get("topic")
                 result = self.web_search_service.search_github_repos(topic=topic)
             elif tool_name == "get_repo_details" and self.web_search_service:
-                repo_name = arguments.get('repo_name')
+                repo_name = arguments.get("repo_name")
                 result = self.web_search_service.get_repo_details(repo_name)
             elif tool_name == "evaluate_job_match":
                 result = self.evaluate_job_match(**arguments)
@@ -745,11 +868,13 @@ class ToolRegistry:
             if isinstance(result, dict) and "pending_notification" in result:
                 pending_notifications.append(result.pop("pending_notification"))
 
-            results.append({
-                "role": "tool",
-                "content": json.dumps(result),
-                "tool_call_id": tool_call.id
-            })
+            results.append(
+                {
+                    "role": "tool",
+                    "content": json.dumps(result),
+                    "tool_call_id": tool_call.id,
+                }
+            )
 
         return results, pending_notifications
 
@@ -763,15 +888,24 @@ class CareerChatbot:
 
         # Initialize services
         self.notification_service = NotificationService()
-        self.web_search_service = WebSearchService(github_username=config.github_username) if config.github_username else None
+        self.web_search_service = (
+            WebSearchService(github_username=config.github_username)
+            if config.github_username
+            else None
+        )
         self.document_loader = DocumentLoader()
 
         # Load professional context
         self.context = self._load_context()
 
         # Initialize tool registry with context
-        self.tool_registry = ToolRegistry(self.notification_service, self.web_search_service,
-                                          self.openai_client, self.context, self.config)
+        self.tool_registry = ToolRegistry(
+            self.notification_service,
+            self.web_search_service,
+            self.openai_client,
+            self.context,
+            self.config,
+        )
         self.evaluator = Evaluator(self.config, self.context)
         self.system_prompt = self._create_system_prompt()
 
@@ -782,7 +916,7 @@ class CareerChatbot:
         context = {
             "resume": self.document_loader.load_pdf(self.config.resume_path),
             "linkedin": self.document_loader.load_pdf(self.config.linkedin_path),
-            "summary": self.document_loader.load_text(self.config.summary_path)
+            "summary": self.document_loader.load_text(self.config.summary_path),
         }
         return context
 
@@ -798,25 +932,34 @@ class CareerChatbot:
             )
 
         vars = {
-          'config': self.config,        # Access as {config.name}, {config.job_match_threshold}
-          'context': self.context,      # Access as {context.summary}, {context.linkedin}, etc.
-          'github_tools': github_tools  # Access as {github_tools} (for conditional content)
+            "config": self.config,  # Access as {config.name}, {config.job_match_threshold}
+            "context": self.context,  # Access as {context.summary}, {context.linkedin}, etc.
+            "github_tools": github_tools,  # Access as {github_tools} (for conditional content)
         }
-        chat_init_prompt = render('prompts/chat_init.md', vars)
+        chat_init_prompt = render("prompts/chat_init.md", vars)
         return chat_init_prompt
 
-
-    def chat(self, message: str, history: List[Dict[str, str]], max_retries: int = 3) -> str:
+    def chat(
+        self, message: str, history: List[Dict[str, str]], max_retries: int = 3
+    ) -> str:
         """Main chat function that processes user messages with evaluation and Lab 3 retry approach"""
         logger.info(f"🔄 PROCESSING message: '{message[:50]}...'")
 
         # Generate initial response with tools
-        messages = [{"role": "system", "content": self.system_prompt}] + history + [{"role": "user", "content": message}]
-        structured_reply, pending_notifications = self._generate_response_with_tools(messages)
+        messages = (
+            [{"role": "system", "content": self.system_prompt}]
+            + history
+            + [{"role": "user", "content": message}]
+        )
+        structured_reply, pending_notifications = self._generate_response_with_tools(
+            messages
+        )
 
         # Safety check - ensure we have a valid structured_reply
         if not structured_reply:
-            logger.error("No structured reply received from _generate_response_with_tools")
+            logger.error(
+                "No structured reply received from _generate_response_with_tools"
+            )
             return "I apologize, but I'm experiencing technical difficulties. Please try again."
 
         # For evaluation, use the original history (tool results will be detected from tools_used field)
@@ -826,41 +969,72 @@ class CareerChatbot:
         for attempt in range(max_retries):
             try:
                 # Evaluate the current reply using history that includes tool results
-                evaluation = self.evaluator.evaluate_structured(structured_reply, message, evaluation_history)
+                evaluation = self.evaluator.evaluate_structured(
+                    structured_reply, message, evaluation_history
+                )
 
                 if evaluation.is_acceptable:
-                    logger.info(f"✅ PASSED evaluation on attempt {attempt + 1}/{max_retries}\n")
+                    logger.info(
+                        f"✅ PASSED evaluation on attempt {attempt + 1}/{max_retries}\n"
+                    )
 
                     # Send notifications only after successful evaluation
                     for notification in pending_notifications:
                         self.tool_registry.notification_service.send(notification)
 
-                    return structured_reply.response if structured_reply else "I apologize, but I'm experiencing technical difficulties."
+                    return (
+                        structured_reply.response
+                        if structured_reply
+                        else "I apologize, but I'm experiencing technical difficulties."
+                    )
                 else:
-                    logger.warning(f"❌ FAILED evaluation on attempt {attempt + 1}/{max_retries}: {evaluation.feedback[:100]}...\n")
+                    logger.warning(
+                        f"❌ FAILED evaluation on attempt {attempt + 1}/{max_retries}: {evaluation.feedback[:100]}...\n"
+                    )
 
                     # If we haven't exhausted retries, regenerate using Lab 3 rerun approach
                     if attempt < max_retries - 1:
                         logger.info("🔄 Regenerating response with feedback...")
                         # Clear pending notifications from failed attempt
                         pending_notifications.clear()
-                        new_reply = self.evaluator.rerun(structured_reply.response, message, history, evaluation.feedback)
+                        new_reply = self.evaluator.rerun(
+                            structured_reply.response,
+                            message,
+                            history,
+                            evaluation.feedback,
+                        )
                         if new_reply:
                             structured_reply = new_reply
                         else:
                             logger.error("Rerun returned None, keeping original reply")
                     else:
-                        logger.warning(f"⚠️ Max retries ({max_retries}) reached. Returning final attempt.")
-                        return structured_reply.response if structured_reply else "I apologize, but I'm experiencing technical difficulties."
+                        logger.warning(
+                            f"⚠️ Max retries ({max_retries}) reached. Returning final attempt."
+                        )
+                        return (
+                            structured_reply.response
+                            if structured_reply
+                            else "I apologize, but I'm experiencing technical difficulties."
+                        )
 
             except Exception as eval_error:
                 logger.error(f"Evaluation failed: {eval_error}")
                 # If evaluation fails, return the response we have
-                return structured_reply.response if structured_reply else "I apologize, but I'm experiencing technical difficulties."
+                return (
+                    structured_reply.response
+                    if structured_reply
+                    else "I apologize, but I'm experiencing technical difficulties."
+                )
 
-        return structured_reply.response if structured_reply else "I apologize, but I'm experiencing technical difficulties."
+        return (
+            structured_reply.response
+            if structured_reply
+            else "I apologize, but I'm experiencing technical difficulties."
+        )
 
-    def _generate_response_with_tools(self, messages: List[Dict]) -> tuple[StructuredResponse, List[str]]:
+    def _generate_response_with_tools(
+        self, messages: List[Dict]
+    ) -> tuple[StructuredResponse, List[str]]:
         """Generate response handling tool calls and collect pending notifications"""
         done = False
         all_pending_notifications = []
@@ -873,10 +1047,12 @@ class CareerChatbot:
                     messages=messages,
                     tools=self.tool_registry.tools,
                     tool_choice="auto",
-                    response_format=StructuredResponse
+                    response_format=StructuredResponse,
                 )
                 system_fp = getattr(response, "system_fingerprint", None)
-                logging.debug("CHAT: served_model=%s system_fp=%s", response.model, system_fp)
+                logging.debug(
+                    "CHAT: served_model=%s system_fp=%s", response.model, system_fp
+                )
 
                 finish_reason = response.choices[0].finish_reason
 
@@ -884,7 +1060,9 @@ class CareerChatbot:
                 if finish_reason == "tool_calls":
                     message_obj = response.choices[0].message
                     tool_calls = message_obj.tool_calls
-                    results, pending_notifications = self.tool_registry.handle_tool_calls(tool_calls)
+                    results, pending_notifications = (
+                        self.tool_registry.handle_tool_calls(tool_calls)
+                    )
                     all_pending_notifications.extend(pending_notifications)
                     messages.append(message_obj)
                     messages.extend(results)
@@ -900,16 +1078,19 @@ class CareerChatbot:
                         model=self.config.model,
                         messages=messages,
                         tools=self.tool_registry.tools,
-                        tool_choice="auto"
+                        tool_choice="auto",
                     )
 
                     # Create a basic structured response from the fallback
-                    content = fallback_response.choices[0].message.content or "I apologize, but I encountered an error processing your request."
+                    content = (
+                        fallback_response.choices[0].message.content
+                        or "I apologize, but I encountered an error processing your request."
+                    )
                     fallback_structured = StructuredResponse(
                         response=content,
                         reasoning="Fallback response due to parsing error",
                         tools_used=[],
-                        facts_used=[]
+                        facts_used=[],
                     )
                     return fallback_structured, all_pending_notifications
 
@@ -920,7 +1101,7 @@ class CareerChatbot:
                         response="I apologize, but I'm experiencing technical difficulties. Please try again.",
                         reasoning="Error handling response",
                         tools_used=[],
-                        facts_used=[]
+                        facts_used=[],
                     )
                     return error_response, all_pending_notifications
 
@@ -938,9 +1119,7 @@ How can I help you today?"""
         """Launch the Gradio interface"""
         # Create chatbot with initial message
         chatbot = gr.Chatbot(
-            value=[
-                {"role": "assistant", "content": self.create_initial_greeting()}
-            ],
+            value=[{"role": "assistant", "content": self.create_initial_greeting()}],
             type="messages",
             height=700,
             show_copy_button=True,
@@ -956,9 +1135,9 @@ How can I help you today?"""
                 "What is the professional background?",
                 "What companies has this person worked at?",
                 "Where did they go to school?",
-                "What are their main skills?"
+                "What are their main skills?",
             ],
-            title=f"{self.config.name}'s AI Assistant"
+            title=f"{self.config.name}'s AI Assistant",
         )
 
         interface.launch()
@@ -974,7 +1153,7 @@ def main():
     github_username = os.getenv("GITHUB_USERNAME")  # Can be set to actual username
     config = ChatbotConfig(
         name="Amir Nathoo",
-        github_username=github_username  # Set to actual GitHub username if available
+        github_username=github_username,  # Set to actual GitHub username if available
     )
 
     # Initialize and launch chatbot

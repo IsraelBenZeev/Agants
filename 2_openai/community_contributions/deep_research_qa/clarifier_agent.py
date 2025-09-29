@@ -2,8 +2,10 @@ from typing import List
 from pydantic import BaseModel
 from agents import Agent
 
+
 class ClarificationData(BaseModel):
     questions: List[str]
+
 
 CLARIFY_INSTRUCTIONS = """
 You are a Research Clarifier. Given a user's research query, generate exactly 3 clarifying questions 
@@ -20,4 +22,4 @@ clarifier_agent = Agent(
     instructions=CLARIFY_INSTRUCTIONS,
     model="gpt-4o-mini",
     output_type=ClarificationData,
-) 
+)

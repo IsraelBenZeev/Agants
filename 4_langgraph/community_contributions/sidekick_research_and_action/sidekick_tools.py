@@ -17,51 +17,60 @@ pushover_user = os.getenv("PUSHOVER_USER")
 pushover_url = "https://api.pushover.net/1/messages.json"
 serper = GoogleSerperAPIWrapper()
 
+
 async def playwright_tools():
     playwright = await async_playwright().start()
     browser = await playwright.chromium.launch(headless=False)
     toolkit = PlayWrightBrowserToolkit.from_browser(async_browser=browser)
     return toolkit.get_tools(), browser, playwright
 
+
 def push(text: str):
     """Send a push notification to the user"""
-    requests.post(pushover_url, data = {"token": pushover_token, "user": pushover_user, "message": text})
+    requests.post(
+        pushover_url,
+        data={"token": pushover_token, "user": pushover_user, "message": text},
+    )
     return "success"
+
 
 def get_file_tools():
     toolkit = FileManagementToolkit(root_dir="sandbox")
     return toolkit.get_tools()
 
+
 async def get_research_tools():
     """Tools for information gathering and analysis - READ ONLY"""
     file_tools = get_file_tools()
-    
+
     # Only include truly read-only operations
-    read_only_tools = [tool for tool in file_tools 
-                      if tool.name in ['read_file', 'list_directory']]
-    
+    read_only_tools = [
+        tool for tool in file_tools if tool.name in ["read_file", "list_directory"]
+    ]
+
     tool_search = Tool(
         name="search",
         func=serper.run,
-        description="Search the web for current information"
+        description="Search the web for current information",
     )
-    
+
     wikipedia = WikipediaAPIWrapper()
     wiki_tool = WikipediaQueryRun(api_wrapper=wikipedia)
-    
+
     return read_only_tools + [tool_search, wiki_tool]
+
 
 async def get_action_tools():
     """Tools for task execution and creation"""
     file_tools = get_file_tools()
-    
+
     push_tool = Tool(
-        name="send_push_notification", 
-        func=push, 
-        description="Use this tool when you want to send a push notification"
+        name="send_push_notification",
+        func=push,
+        description="Use this tool when you want to send a push notification",
     )
-    
+
     python_repl = PythonREPLTool()
     pdf_tool = get_markdown_pdf_tool()
-    
+
     return file_tools + [push_tool, python_repl, pdf_tool]

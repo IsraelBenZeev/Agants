@@ -14,4 +14,4 @@ search_agent = Agent(
     tools=[WebSearchTool(search_context_size="low")],
     model="gpt-4o-mini",
     model_settings=ModelSettings(tool_choice="required"),
-) 
+)

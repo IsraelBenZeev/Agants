@@ -4,9 +4,11 @@ import glob
 import os
 import random
 
+
 @dataclass
 class Message:
     content: str
+
 
 def find_recipient() -> AgentId:
     try:

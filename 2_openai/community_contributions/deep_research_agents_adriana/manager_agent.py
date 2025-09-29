@@ -15,12 +15,11 @@ import os
 from dotenv import load_dotenv
 
 load_dotenv(override=True)
-openai_api_key = os.getenv('OPENAI_API_KEY')
+openai_api_key = os.getenv("OPENAI_API_KEY")
 
 
 tools = [search_tool, clarify_tool, answer_tool, planner_tool, report_tool, eval_tool]
-handoffs =[email_agent]
-
+handoffs = [email_agent]
 
 
 class EmailOut(BaseModel):
@@ -54,11 +53,10 @@ You MUST use all of the tools and handoffs provided to you. """
 
 
 manager_agent = Agent(
-    name = 'ManagerAgent',
-    instructions = INSTRUCTIONS,
-    tools = tools,
-    handoffs = handoffs,
-    model = 'gpt-4o-mini',
-    output_type = EmailOut,
-
+    name="ManagerAgent",
+    instructions=INSTRUCTIONS,
+    tools=tools,
+    handoffs=handoffs,
+    model="gpt-4o-mini",
+    output_type=EmailOut,
 )
