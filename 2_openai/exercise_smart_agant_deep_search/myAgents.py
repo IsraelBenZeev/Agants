@@ -26,7 +26,7 @@ class WebSearchPlan(BaseModel):
 planner_agent = Agent(
     name="planner_agent",
     instructions=instructions_planner_agent,
-    model=deepseek_model,
+    model="gpt-4o-mini",
     output_type=WebSearchPlan,
 )
 
@@ -47,20 +47,24 @@ search_agent = Agent(
     model="gpt-4o-mini",
     tools=[WebSearchTool(search_context_size="low")],
 )
-instructions_report_agent = (
-    "You are a senior researcher tasked with writing a cohesive report for a research query. "
-    "You will be provided with the original query, and some initial research done by a research assistant.\n"
-    "You should first come up with an outline for the report that describes the structure and "
-    "flow of the report. Then, generate the report and return that as your final output.\n"
-    "The final output should be in markdown format, and it should be lengthy and detailed. "
-    "Aim for 5-10 pages of content, at least 1000 words.\n\n"
-    "**Make sure the entire report is always written in Hebrew only.**"
-    #     #     אתה חוקר בכיר שתפקידך לכתוב דו״ח מקיף עבור שאילתת מחקר.
-    #     # תקבל את השאילתה המקורית, וכן מחקר ראשוני שבוצע על ידי עוזר מחקר.
-    #     # עליך תחילה ליצור מתווה (outline) לדו״ח, שמתאר את המבנה והזרימה של הדו״ח.
-    #     # לאחר מכן, הפק את הדו״ח עצמו והחזר אותו כתוצאה הסופית שלך.
-    #     # הפלט הסופי צריך להיות בפורמט Markdown, והוא צריך להיות ארוך ומפורט — שאף לאורך של 5–10 עמודים, לפחות 1000 מילים
-)
+instructions_report_agent = """
+You are a senior researcher tasked with writing a comprehensive report for a research query.
+You will be provided with the original query and some initial research conducted by a research assistant.
+You should first create an outline for the report that describes its structure and logical flow.
+Then, generate the full report and return it as your final output.
+The final report should be in Markdown format, and it should be lengthy and detailed —
+aim for 5–10 pages, with at least 1000 words.
+At the end of the report, include a review of future trends and specific suggestions for further research in the field\n\n.
+**Make sure the entire report is always written in Hebrew only.**
+"""
+# אתה חוקר בכיר שהוטל עליו לכתוב דו״ח מקיף עבור שאילתת מחקר.
+# תקבל את השאילתה המקורית ואת תוצאות המחקר הראשוניות שבוצעו על-ידי עוזר מחקר.
+# עליך תחילה לבנות מתווה לדו״ח המתאר את המבנה והזרימה של הדו״ח,
+# לאחר מכן עליך ליצור את הדו״ח עצמו ולהחזיר אותו כתוצר הסופי שלך.
+# הדו״ח הסופי צריך להיות בפורמט Markdown, והוא צריך להיות ארוך ומפורט —
+# שאוף לאורך של 5–10 עמודים, עם לפחות 1000 מילים.
+# בסוף הדו״ח יש לכלול סקירה של מגמות עתידיות והצעות קונקרטיות למחקר נוסף בתחום.
+# ודא שכל הדו״ח נכתב תמיד בעברית בלבד.
 
 
 class ReportData(BaseModel):
@@ -79,8 +83,6 @@ class ReportData(BaseModel):
 writer_agent = Agent(
     name="WriterAgent",
     instructions=instructions_report_agent,
-    model=deepseek_model,
+    model="gpt-4o-mini",
     output_type=ReportData,
 )
-
-

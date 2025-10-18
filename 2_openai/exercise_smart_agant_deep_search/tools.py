@@ -89,7 +89,7 @@ Notes:
 # הערות:
 #   - הדו״ח הסופי חייב להיות כתוב כולו בעברית.
 #   - הקפד על מבנה ברור, כולל מתווה והקפדה על זרימה לוגית.
-writer_tool = search_agent.as_tool(
+writer_tool = writer_agent.as_tool(
     tool_name="writer_agent", tool_description=description_writer_tool
 )
 tools.append(writer_tool)
@@ -122,4 +122,4 @@ email_tool = email_agent.as_tool(
     tool_name="email_agent", tool_description=description_email_tool
 )
 tools.append(email_tool)
-print(tools)
+

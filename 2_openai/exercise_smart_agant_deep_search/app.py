@@ -2,6 +2,7 @@ from agents import Runner, trace, Agent
 from models import deepseek_model
 from tools import tools
 import asyncio
+
 instructions_main_agent = """
 You are a Research Manager agent. Your task is to orchestrate a multi-step research process using specialized tools. 
 You will receive a research topic from the user and must manage the following workflow:
@@ -38,13 +39,17 @@ Return the final report and the email sending status.
 # החזר בסוף את הדו״ח הסופי וסטטוס השליחה במייל.
 
 main_agent = Agent(
-    name="main_agent", instructions=instructions_main_agent, model=deepseek_model,tools=tools
+    name="main_agent",
+    instructions=instructions_main_agent,
+    model="gpt-4o-mini",
+    tools=tools,
 )
 
 
 async def main(query: str):
-    result = await Runner.run(main_agent, query)
-    print(result.final_output)
+    with trace("Deep Research"):
+        result = await Runner.run(main_agent, query)
+        print(result.final_output)
 
 
 asyncio.run(main("תחקור לי על כדורגל ופוליטיקה"))

@@ -36,6 +36,6 @@ email_agent = Agent(
     name="Email agent",
     instructions=instructions_email_agent,
     tools=[send_email],
-    model=deepseek_model,
+    model="gpt-4o-mini",
 )
 
